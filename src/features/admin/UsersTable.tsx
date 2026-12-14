@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { User } from "@/types";
 import type { SortState } from "@/hooks/useSortableData";
 import { formatDate } from "@/lib/format";
+import { PencilIcon, SortArrowIcon } from "@/components/ui/icons";
 
 export type UserSortKey = "name" | "registeredAt";
 
@@ -20,14 +21,18 @@ interface UsersTableProps {
   onEdit: (user: User) => void;
 }
 
-function sortIndicator(
-  sort: SortState<UserSortKey> | null,
-  key: UserSortKey,
-): string {
-  if (sort?.key !== key) {
-    return "";
+/** Arrow after the sorted column's name; aria-sort on the <th> conveys it. */
+function SortIndicator({
+  sort,
+  sortKey,
+}: {
+  sort: SortState<UserSortKey> | null;
+  sortKey: UserSortKey;
+}) {
+  if (sort?.key !== sortKey) {
+    return null;
   }
-  return sort.direction === "asc" ? " ▲" : " ▼";
+  return <SortArrowIcon direction={sort.direction} className="h-3 w-3" />;
 }
 
 function ariaSort(
@@ -40,7 +45,8 @@ function ariaSort(
   return sort.direction === "asc" ? "ascending" : "descending";
 }
 
-const SORT_BUTTON_CLASSES = "rounded font-medium hover:text-slate-700";
+const SORT_BUTTON_CLASSES =
+  "inline-flex items-center gap-1 rounded font-medium hover:text-slate-700";
 /**
  * Screen-reader-only text appended to each row value, so a screen reader
  * user hears what the value means, e.g. "Organizer, the user's role…".
@@ -151,15 +157,21 @@ function SelectAllCheckbox({
     }
   }, [someSelected]);
 
+  // Visible "All" label, so sighted and speech-input users can see (and say)
+  // what the checkbox does; the hidden words complete the accessible name.
   return (
-    <input
-      ref={ref}
-      type="checkbox"
-      checked={allSelected}
-      disabled={users.length === 0}
-      onChange={onToggle}
-      aria-label={`Select all ${users.length} users on this page`}
-    />
+    <label className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap font-medium">
+      <input
+        ref={ref}
+        type="checkbox"
+        checked={allSelected}
+        disabled={users.length === 0}
+        onChange={onToggle}
+      />
+      <span className="sr-only">Select</span>
+      <span>All</span>
+      <span className="sr-only">{users.length} users on this page</span>
+    </label>
   );
 }
 
@@ -174,6 +186,8 @@ export function UsersTable({
   onToggleSort,
   onEdit,
 }: UsersTableProps) {
+  const tableId = useId();
+  const selectWordId = useId();
   const selectDescriptionId = useId();
   const editDescriptionId = useId();
   const notSortableDescriptionId = useId();
@@ -187,24 +201,29 @@ export function UsersTable({
         </caption>
         <thead>
           <tr className="border-b border-slate-200 text-left text-slate-600">
-            <th className="w-10 px-3 py-2">
+            <th scope="col" className="w-16 px-3 py-2">
               <SelectAllCheckbox
                 users={users}
                 selectedIds={selectedIds}
                 onToggle={onToggleSelectAll}
               />
             </th>
-            <th className="px-3 py-2" aria-sort={ariaSort(sort, "name")}>
+            <th
+              scope="col"
+              className="px-3 py-2"
+              aria-sort={ariaSort(sort, "name")}
+            >
               <button
                 type="button"
                 onClick={() => onToggleSort("name")}
                 className={SORT_BUTTON_CLASSES}
               >
                 Name
-                <span aria-hidden="true">{sortIndicator(sort, "name")}</span>
+                <SortIndicator sort={sort} sortKey="name" />
               </button>
             </th>
             <th
+              scope="col"
               tabIndex={0}
               aria-describedby={notSortableDescriptionId}
               className="px-3 py-2 font-medium"
@@ -212,6 +231,7 @@ export function UsersTable({
               Email
             </th>
             <th
+              scope="col"
               tabIndex={0}
               aria-describedby={notSortableDescriptionId}
               className="px-3 py-2 font-medium"
@@ -219,6 +239,7 @@ export function UsersTable({
               Role
             </th>
             <th
+              scope="col"
               className="px-3 py-2"
               aria-sort={ariaSort(sort, "registeredAt")}
             >
@@ -228,12 +249,10 @@ export function UsersTable({
                 className={SORT_BUTTON_CLASSES}
               >
                 Registered
-                <span aria-hidden="true">
-                  {sortIndicator(sort, "registeredAt")}
-                </span>
+                <SortIndicator sort={sort} sortKey="registeredAt" />
               </button>
             </th>
-            <th className="w-12 px-3 py-2">
+            <th scope="col" className="w-12 px-3 py-2">
               <span className="sr-only">Actions</span>
               <ActionsColumnInfo />
             </th>
@@ -242,25 +261,32 @@ export function UsersTable({
         <tbody>
           {users.map((user, offset) => {
             const positionText = `user ${startIndex + offset + 1} of ${total}`;
+            const nameId = `${tableId}-${user.id}-name`;
+            const positionId = `${tableId}-${user.id}-position`;
             return (
               <tr
                 key={user.id}
                 className="border-b border-slate-100 hover:bg-slate-50"
               >
                 <td className="px-3 py-2">
+                  {/* Named from the visible name in this row ("Select Jane
+                      Doe, user 3 of 47"), not from a hidden aria-label. */}
                   <input
                     type="checkbox"
                     checked={selectedIds.has(user.id)}
                     onChange={() => onToggleSelect(user.id)}
-                    aria-label={`Select ${user.name}, ${positionText}`}
+                    aria-labelledby={`${selectWordId} ${nameId} ${positionId}`}
                     aria-describedby={selectDescriptionId}
                   />
+                  <span id={positionId} hidden>
+                    , {positionText}
+                  </span>
                 </td>
                 <td
                   tabIndex={0}
                   className="px-3 py-2 font-medium text-slate-800"
                 >
-                  {user.name}
+                  <span id={nameId}>{user.name}</span>
                   <span className="sr-only">, {CELL_INFO.name}</span>
                 </td>
                 <td tabIndex={0} className={CELL_CLASSES}>
@@ -281,9 +307,9 @@ export function UsersTable({
                     onClick={() => onEdit(user)}
                     aria-label={`Edit ${user.name}, ${positionText}`}
                     aria-describedby={editDescriptionId}
-                    className="rounded px-1 text-slate-600 hover:text-brand-600"
+                    className="flex items-center rounded px-1 py-1 text-slate-600 hover:text-brand-600"
                   >
-                    <span aria-hidden="true">✎</span>
+                    <PencilIcon />
                   </button>
                 </td>
               </tr>
@@ -294,6 +320,7 @@ export function UsersTable({
       {/* Referenced by aria-describedby on headers and row controls. */}
       <div hidden>
         <span id={notSortableDescriptionId}>{NOT_SORTABLE_DESCRIPTION}</span>
+        <span id={selectWordId}>Select</span>
         <span id={selectDescriptionId}>{SELECT_DESCRIPTION}</span>
         <span id={editDescriptionId}>{EDIT_DESCRIPTION}</span>
       </div>

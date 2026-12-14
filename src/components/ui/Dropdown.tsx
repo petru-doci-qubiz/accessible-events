@@ -6,6 +6,7 @@ import {
   type FocusEvent,
   type KeyboardEvent,
 } from "react";
+import { ChevronDownIcon } from "@/components/ui/icons";
 
 export interface DropdownOption<T extends string> {
   label: string;
@@ -170,9 +171,7 @@ export function Dropdown<T extends string>({
         <span className={selected ? "" : "text-slate-600"}>
           {selected ? selected.label : placeholder}
         </span>
-        <span aria-hidden="true" className="text-slate-600">
-          ▾
-        </span>
+        <ChevronDownIcon className="h-4 w-4 shrink-0 text-slate-600" />
       </button>
 
       {open && (

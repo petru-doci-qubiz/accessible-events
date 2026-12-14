@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FocusEvent } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { ChevronDownIcon, DiamondIcon } from "@/components/ui/icons";
 
 // Top-level nav links. The current page gets aria-current="page" from NavLink
 // and is marked visually by weight + underline, not by colour alone.
@@ -61,18 +62,20 @@ export function Header() {
 
   return (
     <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+      {/* Wraps instead of overflowing on narrow screens / at 400% zoom (WCAG 1.4.10). */}
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3">
         <Link
           to="/dashboard"
           className="flex items-center gap-2 rounded text-brand-600"
         >
-          <span aria-hidden="true" className="text-2xl">
-            ◆
-          </span>
+          <DiamondIcon className="h-6 w-6" />
           <span className="text-lg font-semibold">Eventer</span>
         </Link>
 
-        <nav aria-label="Main" className="flex items-center gap-5 text-sm">
+        <nav
+          aria-label="Main"
+          className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"
+        >
           {isAuthenticated && (
             <>
               <NavLink to="/dashboard" className={navLinkClasses}>
@@ -109,7 +112,7 @@ export function Header() {
                 {inAdminSection && (
                   <span className="sr-only">(current section)</span>
                 )}
-                <span aria-hidden="true">▾</span>
+                <ChevronDownIcon />
               </button>
               {adminMenuOpen && (
                 <div
@@ -141,12 +144,12 @@ export function Header() {
             </div>
           )}
           {isAuthenticated ? (
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <span className="text-slate-600">{currentUser?.name}</span>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded bg-slate-100 px-3 py-1.5 text-slate-700 hover:bg-slate-200"
+                className="rounded border border-slate-500 bg-slate-100 px-3 py-1.5 text-slate-700 hover:bg-slate-200"
               >
                 Log out
               </button>

@@ -4,6 +4,10 @@ interface PaginationProps {
   onPageChange: (page: number) => void;
 }
 
+// Borders are the buttons' visible boundary: 3:1 against white (WCAG 1.4.11).
+const ARROW_CLASSES =
+  "flex h-8 w-8 items-center justify-center rounded border border-slate-500 text-slate-600 aria-disabled:cursor-not-allowed aria-disabled:border-slate-300 aria-disabled:text-slate-400";
+
 // aria-disabled (not `disabled`) keeps the buttons focusable, so keyboard focus
 // isn't dropped to <body> when the user reaches the first/last page.
 export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
@@ -25,7 +29,7 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
         onClick={() => !isFirst && onPageChange(page - 1)}
         aria-disabled={isFirst}
         aria-label="Previous page"
-        className="flex h-8 w-8 items-center justify-center rounded border border-slate-200 text-slate-600 aria-disabled:cursor-not-allowed aria-disabled:text-slate-300"
+        className={ARROW_CLASSES}
       >
         <span aria-hidden="true">‹</span>
       </button>
@@ -40,7 +44,7 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
           className={`h-8 w-8 rounded text-sm ${
             pageNumber === page
               ? "bg-brand-600 text-white"
-              : "border border-slate-200 text-slate-600 hover:bg-slate-100"
+              : "border border-slate-500 text-slate-600 hover:bg-slate-100"
           }`}
         >
           {pageNumber}
@@ -52,7 +56,7 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
         onClick={() => !isLast && onPageChange(page + 1)}
         aria-disabled={isLast}
         aria-label="Next page"
-        className="flex h-8 w-8 items-center justify-center rounded border border-slate-200 text-slate-600 aria-disabled:cursor-not-allowed aria-disabled:text-slate-300"
+        className={ARROW_CLASSES}
       >
         <span aria-hidden="true">›</span>
       </button>

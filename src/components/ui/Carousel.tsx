@@ -12,8 +12,10 @@ interface CarouselProps<T> {
   label?: string;
 }
 
+// The border is the button's visible boundary, so it needs 3:1 against the
+// page (WCAG 1.4.11). Disabled arrows fade but stay perceivable (>= 2:1).
 const ARROW_CLASSES =
-  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-lg text-slate-600 hover:bg-slate-100 aria-disabled:cursor-not-allowed aria-disabled:text-slate-300 aria-disabled:hover:bg-transparent";
+  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-500 text-lg text-slate-600 hover:bg-slate-100 aria-disabled:cursor-not-allowed aria-disabled:border-slate-300 aria-disabled:text-slate-400 aria-disabled:hover:bg-transparent";
 
 /**
  * Simple windowed carousel. The arrows are real buttons; aria-disabled keeps

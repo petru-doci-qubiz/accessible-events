@@ -151,7 +151,7 @@ export function AdminUsersPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1
             ref={headingRef}
@@ -169,7 +169,11 @@ export function AdminUsersPage() {
         )}
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+      {/* Scrolls rather than clips: enlarged text or a narrow screen must not
+          hide rows or columns (WCAG 1.4.4, 1.4.10). `relative` keeps the
+          table's absolutely positioned sr-only text inside the scroll area,
+          so it can't widen the page. */}
+      <div className="relative overflow-x-auto rounded-lg border border-slate-200 bg-white">
         <UsersTable
           users={pageItems}
           startIndex={pageStartIndex}

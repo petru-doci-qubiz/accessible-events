@@ -10,6 +10,7 @@ import { EventDetailPage } from "@/pages/EventDetailPage";
 import { AdminUsersPage } from "@/pages/AdminUsersPage";
 import { AdminEventsPage } from "@/pages/AdminEventsPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { SiteMapPage } from "@/pages/SiteMapPage";
 
 export default function App() {
   return (
@@ -61,6 +62,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/sitemap" element={<SiteMapPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
