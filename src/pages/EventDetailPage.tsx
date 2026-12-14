@@ -54,12 +54,13 @@ export function EventDetailPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <span
+      <button
+        type="button"
         onClick={() => navigate(-1)}
-        className="cursor-pointer text-sm text-slate-400 hover:text-slate-600"
+        className="self-start rounded text-sm text-slate-500 hover:text-slate-700"
       >
-        ‹ Back
-      </span>
+        <span aria-hidden="true">‹ </span>Back
+      </button>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <img src={event.image} className="h-64 w-full object-cover" />

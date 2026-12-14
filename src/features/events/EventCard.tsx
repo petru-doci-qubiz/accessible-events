@@ -1,30 +1,37 @@
+import { Link } from "react-router-dom";
 import type { EventItem } from "@/types";
 import { formatCurrency, formatDate } from "@/lib/format";
 
 interface EventCardProps {
   event: EventItem;
-  onOpen?: (eventId: string) => void;
+  /** Where the card links to. Omit for a non-interactive card. */
+  to?: string;
   onDismiss?: (eventId: string) => void;
   badge?: string;
 }
 
-export function EventCard({ event, onOpen, onDismiss, badge }: EventCardProps) {
-  const clickable = typeof onOpen === "function";
-
+/**
+ * The event name is a real link (one Tab stop per card). Its ::after
+ * pseudo-element is stretched over the whole card so mouse users can still
+ * click anywhere on it. The dismiss button sits above that overlay (z-10).
+ */
+export function EventCard({ event, to, onDismiss, badge }: EventCardProps) {
   return (
     <div
-      onClick={clickable ? () => onOpen?.(event.id) : undefined}
       className={`relative flex h-full flex-col overflow-hidden rounded-lg border border-slate-200 bg-white ${
-        clickable ? "cursor-pointer hover:border-brand-300 hover:shadow-md" : ""
+        to
+          ? "hover:border-brand-500 hover:shadow-md has-[a:focus-visible]:outline has-[a:focus-visible]:outline-[3px] has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-brand-700"
+          : ""
       }`}
     >
       {onDismiss && (
         <button
           type="button"
           onClick={() => onDismiss(event.id)}
-          className="absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-slate-900/60 text-white hover:bg-slate-900/80"
+          aria-label={`Remove ${event.name} from my events`}
+          className="absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-slate-900/60 text-white hover:bg-slate-900/80 focus-visible:ring-2 focus-visible:ring-white"
         >
-          ×
+          <span aria-hidden="true">×</span>
         </button>
       )}
       <div className="relative">
@@ -37,7 +44,16 @@ export function EventCard({ event, onOpen, onDismiss, badge }: EventCardProps) {
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="text-base font-semibold text-slate-800">
-          {event.name}
+          {to ? (
+            <Link
+              to={to}
+              className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+            >
+              {event.name}
+            </Link>
+          ) : (
+            event.name
+          )}
         </div>
         <div className="text-xs text-slate-400">{event.location}</div>
         <div className="text-xs text-slate-500">

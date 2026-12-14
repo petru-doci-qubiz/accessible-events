@@ -52,6 +52,30 @@ export function ChatbotWidget() {
     },
   ]);
   const listRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // Only move focus into the chat when the user opened it themselves, never
+  // when it pops up on its own.
+  const focusInputOnOpen = useRef(false);
+
+  useEffect(() => {
+    if (open && focusInputOnOpen.current) {
+      focusInputOnOpen.current = false;
+      inputRef.current?.focus();
+    }
+  }, [open]);
+
+  const toggleChat = () => {
+    if (!open) {
+      focusInputOnOpen.current = true;
+    }
+    setOpen((v) => !v);
+  };
+
+  const closeChat = () => {
+    setOpen(false);
+    toggleRef.current?.focus();
+  };
 
   // Pop-up appears on its own a moment after load, interrupting the user.
   useEffect(() => {
@@ -85,12 +109,14 @@ export function ChatbotWidget() {
         <div className="mb-3 flex h-96 w-80 flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
           <div className="flex items-center justify-between bg-brand-500 px-4 py-3 text-white">
             <span className="text-sm font-semibold">Eva — Event Assistant</span>
-            <span
-              onClick={() => setOpen(false)}
-              className="cursor-pointer text-lg leading-none"
+            <button
+              type="button"
+              onClick={closeChat}
+              aria-label="Close chat"
+              className="rounded text-lg leading-none focus-visible:outline-white"
             >
-              ×
-            </span>
+              <span aria-hidden="true">×</span>
+            </button>
           </div>
 
           <div
@@ -113,6 +139,8 @@ export function ChatbotWidget() {
 
           <div className="flex items-center gap-2 border-t border-slate-200 px-3 py-2">
             <input
+              ref={inputRef}
+              aria-label="Message Eva"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
@@ -123,22 +151,28 @@ export function ChatbotWidget() {
               placeholder="Type a message…"
               className="flex-1 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700 placeholder:text-slate-300"
             />
-            <div
+            <button
+              type="button"
               onClick={send}
-              className="cursor-pointer select-none rounded-md bg-brand-500 px-3 py-2 text-white"
+              aria-label="Send message"
+              className="select-none rounded-md bg-brand-500 px-3 py-2 text-white"
             >
-              ➤
-            </div>
+              <span aria-hidden="true">➤</span>
+            </button>
           </div>
         </div>
       )}
 
-      <div
-        onClick={() => setOpen((v) => !v)}
-        className="ml-auto flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-brand-500 text-2xl text-white shadow-lg hover:bg-brand-600"
+      <button
+        ref={toggleRef}
+        type="button"
+        onClick={toggleChat}
+        aria-expanded={open}
+        aria-label="Chat with Eva, the event assistant"
+        className="ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-500 text-2xl text-white shadow-lg hover:bg-brand-600"
       >
-        💬
-      </div>
+        <span aria-hidden="true">💬</span>
+      </button>
     </div>
   );
 }

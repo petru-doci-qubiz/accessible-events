@@ -4,22 +4,30 @@ interface PaginationProps {
   onPageChange: (page: number) => void;
 }
 
+// aria-disabled (not `disabled`) keeps the buttons focusable, so keyboard focus
+// isn't dropped to <body> when the user reaches the first/last page.
 export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
   if (pageCount <= 1) {
     return null;
   }
 
   const pages = Array.from({ length: pageCount }, (_, index) => index + 1);
+  const isFirst = page === 1;
+  const isLast = page === pageCount;
 
   return (
-    <div className="flex items-center justify-center gap-2 py-4">
+    <nav
+      aria-label="Pagination"
+      className="flex items-center justify-center gap-2 py-4"
+    >
       <button
         type="button"
-        onClick={() => onPageChange(page - 1)}
-        disabled={page === 1}
-        className="flex h-8 w-8 items-center justify-center rounded border border-slate-200 text-slate-600 disabled:text-slate-300"
+        onClick={() => !isFirst && onPageChange(page - 1)}
+        aria-disabled={isFirst}
+        aria-label="Previous page"
+        className="flex h-8 w-8 items-center justify-center rounded border border-slate-200 text-slate-600 aria-disabled:cursor-not-allowed aria-disabled:text-slate-300"
       >
-        ‹
+        <span aria-hidden="true">‹</span>
       </button>
 
       {pages.map((pageNumber) => (
@@ -27,6 +35,8 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
           key={pageNumber}
           type="button"
           onClick={() => onPageChange(pageNumber)}
+          aria-label={`Page ${pageNumber}`}
+          aria-current={pageNumber === page ? "page" : undefined}
           className={`h-8 w-8 rounded text-sm ${
             pageNumber === page
               ? "bg-brand-500 text-white"
@@ -39,12 +49,13 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
 
       <button
         type="button"
-        onClick={() => onPageChange(page + 1)}
-        disabled={page === pageCount}
-        className="flex h-8 w-8 items-center justify-center rounded border border-slate-200 text-slate-600 disabled:text-slate-300"
+        onClick={() => !isLast && onPageChange(page + 1)}
+        aria-disabled={isLast}
+        aria-label="Next page"
+        className="flex h-8 w-8 items-center justify-center rounded border border-slate-200 text-slate-600 aria-disabled:cursor-not-allowed aria-disabled:text-slate-300"
       >
-        ›
+        <span aria-hidden="true">›</span>
       </button>
-    </div>
+    </nav>
   );
 }

@@ -62,8 +62,18 @@ export function EditUserModal({ user, onClose, onSave }: EditUserModalProps) {
         <TextField label="Email" value={user.email} readOnly disabled />
 
         <div className="flex flex-col gap-1">
-          <span className="text-sm font-medium text-slate-700">Role</span>
-          <Dropdown options={ROLE_OPTIONS} value={role} onChange={setRole} />
+          <span
+            id="edit-user-role-label"
+            className="text-sm font-medium text-slate-700"
+          >
+            Role
+          </span>
+          <Dropdown
+            options={ROLE_OPTIONS}
+            value={role}
+            onChange={setRole}
+            labelId="edit-user-role-label"
+          />
         </div>
 
         <div className="flex justify-end gap-2 pt-2">

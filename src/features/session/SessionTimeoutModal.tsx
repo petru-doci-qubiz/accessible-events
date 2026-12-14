@@ -1,4 +1,5 @@
 import { Modal } from "@/components/ui/Modal";
+import { Button } from "@/components/ui/Button";
 
 interface SessionTimeoutModalProps {
   open: boolean;
@@ -26,23 +27,15 @@ export function SessionTimeoutModal({
         </div>
 
         <p className="text-sm text-slate-500">
-          Move your mouse or click below to stay signed in.
+          Choose &ldquo;Stay signed in&rdquo; (or press Escape) to keep your
+          session.
         </p>
 
         <div className="flex justify-end gap-2">
-          <span
-            onClick={onLogout}
-            className="cursor-pointer px-4 py-2 text-sm text-slate-500 hover:text-slate-700"
-          >
+          <Button variant="ghost" onClick={onLogout}>
             Log out now
-          </span>
-
-          <span
-            onClick={onStay}
-            className="cursor-pointer rounded-md bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600"
-          >
-            Stay signed in
-          </span>
+          </Button>
+          <Button onClick={onStay}>Stay signed in</Button>
         </div>
       </div>
     </Modal>

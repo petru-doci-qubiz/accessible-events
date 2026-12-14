@@ -54,17 +54,35 @@ export function useSessionTimeout(
     startTimers();
   }, [startTimers]);
 
+  // Mirror of showWarning readable from the window listeners below.
+  const showWarningRef = useRef(false);
+  showWarningRef.current = showWarning;
+
   useEffect(() => {
     startTimers();
 
-    const handleActivity = () => startTimers();
-    window.addEventListener("mousemove", handleActivity);
-    window.addEventListener("mousedown", handleActivity);
+    const handlePointerActivity = () => startTimers();
+    // Keyboard users are active too: typing or tabbing must keep the session
+    // alive. While the warning dialog is open, keys are used to answer it
+    // (Tab / Enter on "Log out now"), so they must not silently dismiss it.
+    const handleKeyActivity = () => {
+      if (!showWarningRef.current) {
+        startTimers();
+      }
+    };
+    const pointerEvents = ["mousemove", "mousedown", "touchstart"] as const;
+
+    pointerEvents.forEach((type) =>
+      window.addEventListener(type, handlePointerActivity),
+    );
+    window.addEventListener("keydown", handleKeyActivity);
 
     return () => {
       clearAllTimers();
-      window.removeEventListener("mousemove", handleActivity);
-      window.removeEventListener("mousedown", handleActivity);
+      pointerEvents.forEach((type) =>
+        window.removeEventListener(type, handlePointerActivity),
+      );
+      window.removeEventListener("keydown", handleKeyActivity);
     };
   }, [startTimers, clearAllTimers]);
 

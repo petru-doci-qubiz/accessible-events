@@ -99,13 +99,14 @@ export function RegisterPage() {
             error={errors.confirmPassword}
           />
 
-          <div
-            className="flex cursor-pointer items-center gap-2 text-sm text-slate-600"
-            onClick={() => update("isAdmin", !form.isAdmin)}
-          >
-            <input type="checkbox" checked={form.isAdmin} readOnly />
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
+            <input
+              type="checkbox"
+              checked={form.isAdmin}
+              onChange={(e) => update("isAdmin", e.target.checked)}
+            />
             <span>Register as an administrator</span>
-          </div>
+          </label>
 
           <Button type="submit" className="mt-2 w-full">
             Create account

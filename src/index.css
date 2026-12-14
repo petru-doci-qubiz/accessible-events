@@ -6,8 +6,16 @@
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
 }
 
-*:focus {
-  outline: none;
+/*
+ * Visible keyboard focus everywhere (WCAG 2.4.7). :focus-visible only shows the
+ * ring for keyboard users, so mouse clicks stay clean. In the base layer so
+ * components can still override it with focus-visible:* utilities.
+ */
+@layer base {
+  :focus-visible {
+    outline: 3px solid #2445a8;
+    outline-offset: 2px;
+  }
 }
 
 body {
