@@ -1,0 +1,24 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+dist-ssr
+
+# Local env / editor
+*.local
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Facilitator-only material (must NOT be shared with participants)
+FACILITATOR-ISSUE-MAP.md
+
+# Internal accessibility guideline PDFs (not needed by the app)
+Accessibility/
