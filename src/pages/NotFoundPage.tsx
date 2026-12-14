@@ -1,12 +1,14 @@
 import { Link } from "react-router-dom";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 export function NotFoundPage() {
+  useDocumentTitle("Page not found");
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-24 text-center">
       <div className="text-5xl font-bold text-slate-600">404</div>
-      <div className="text-lg font-semibold text-slate-700">
+      <h1 className="text-lg font-semibold text-slate-700">
         This page could not be found
-      </div>
+      </h1>
       <div className="text-sm text-slate-600">
         The page you are looking for might have been moved or never existed.
       </div>

@@ -10,6 +10,7 @@ import {
 } from "@/features/events/BuyTicketModal";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { formatCurrency, formatDateTime } from "@/lib/format";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 export function EventDetailPage() {
   const { eventId } = useParams();
@@ -20,6 +21,7 @@ export function EventDetailPage() {
   const [result, setResult] = useState<PaymentResult | null>(null);
 
   const event = findEventById(eventId);
+  useDocumentTitle(event ? event.name : "Page not found");
   if (!event) {
     return <NotFoundPage />;
   }
@@ -71,9 +73,9 @@ export function EventDetailPage() {
         {/* Decorative: the event title directly below names the event. */}
         <img src={event.image} alt="" className="h-64 w-full object-cover" />
         <div className="flex flex-col gap-4 p-6">
-          <div className="text-2xl font-semibold text-slate-800">
+          <h1 className="text-2xl font-semibold text-slate-800">
             {event.name}
-          </div>
+          </h1>
           <div className="flex flex-wrap gap-6 text-sm text-slate-600">
             <span>{event.location}</span>
             <span>{formatDateTime(event.startDateTime)}</span>

@@ -144,7 +144,7 @@ export function Dropdown<T extends string>({
         aria-labelledby={labelId ? `${labelId} ${buttonId}` : undefined}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={handleButtonKeyDown}
-        className="flex w-full items-center justify-between rounded-md border border-slate-300 bg-white px-3 py-2 text-left text-sm text-slate-700"
+        className="flex w-full items-center justify-between rounded-md border border-slate-500 bg-white px-3 py-2 text-left text-sm text-slate-700"
       >
         <span className={selected ? "" : "text-slate-600"}>
           {selected ? selected.label : placeholder}

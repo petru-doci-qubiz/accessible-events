@@ -45,7 +45,7 @@ export function EventFilters({
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search events"
-          className="w-64 rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-500"
+          className="w-64 rounded-md border border-slate-500 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-500"
         />
       </div>
 

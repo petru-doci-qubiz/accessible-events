@@ -16,6 +16,13 @@
     outline: 3px solid #2445a8;
     outline-offset: 2px;
   }
+
+  /* Headings get focus only programmatically (route change, after a delete),
+     to move the screen reader there; they are not controls, so no ring. */
+  h1[tabindex="-1"]:focus,
+  h2[tabindex="-1"]:focus {
+    outline: none;
+  }
 }
 
 body {

@@ -118,7 +118,8 @@ export function ChatbotWidget() {
     }
     setMessages((prev) => [...prev, { from: "user", text }]);
     setDraft("");
-    // Bot "thinks" and replies silently — no live-region announcement.
+    // Bot "thinks", then replies; the reply is read out by the role="log"
+    // transcript below.
     window.setTimeout(() => {
       setMessages((prev) => [...prev, { from: "bot", text: getReply(text) }]);
     }, 700);
@@ -140,8 +141,14 @@ export function ChatbotWidget() {
             </button>
           </div>
 
+          {/* role="log" is a polite live region: new messages (Eva's
+              replies) are read out as they arrive, without moving focus.
+              tabIndex lets keyboard users scroll a long transcript. */}
           <div
             ref={listRef}
+            role="log"
+            aria-label="Conversation with Eva"
+            tabIndex={0}
             className="flex-1 space-y-2 overflow-y-auto px-3 py-3"
           >
             {messages.map((m, i) => (
@@ -153,6 +160,9 @@ export function ChatbotWidget() {
                     : "ml-auto max-w-[80%] rounded-lg bg-brand-600 px-3 py-2 text-sm text-white"
                 }
               >
+                <span className="sr-only">
+                  {m.from === "bot" ? "Eva: " : "You: "}
+                </span>
                 {m.text}
               </div>
             ))}
@@ -170,7 +180,7 @@ export function ChatbotWidget() {
                 }
               }}
               placeholder="Type a message…"
-              className="flex-1 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700 placeholder:text-slate-500"
+              className="flex-1 rounded-md border border-slate-500 bg-white px-3 py-2 text-sm text-slate-700 placeholder:text-slate-500"
             />
             <button
               type="button"

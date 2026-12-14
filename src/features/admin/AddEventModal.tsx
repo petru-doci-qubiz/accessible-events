@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { readFileAsDataUrl } from "@/lib/file";
 import { validateNewEvent, type ValidationErrors } from "@/lib/validation";
+import { focusFirstInvalid } from "@/lib/focus";
 
 interface AddEventModalProps {
   open: boolean;
@@ -48,6 +49,7 @@ export function AddEventModal({ open, onClose, onCreate }: AddEventModalProps) {
     const validation = validateNewEvent(form);
     setErrors(validation);
     if (Object.keys(validation).length > 0) {
+      focusFirstInvalid(event.currentTarget as HTMLFormElement);
       return;
     }
     onCreate(form);
@@ -57,7 +59,7 @@ export function AddEventModal({ open, onClose, onCreate }: AddEventModalProps) {
 
   return (
     <Modal open={open} title="Add event" onClose={onClose}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <TextField
           label="Event name"
           value={form.name}
@@ -65,52 +67,38 @@ export function AddEventModal({ open, onClose, onCreate }: AddEventModalProps) {
           error={errors.name}
         />
 
-        <div className="flex flex-col gap-1">
-          <span className="text-sm font-medium text-slate-700">Image</span>
-          <input
+        <div className="flex flex-col gap-2">
+          <TextField
+            label="Image"
             type="file"
             accept="image/*"
             onChange={(e) => handleImage(e.target.files)}
+            error={errors.image}
           />
           {form.image && (
             <img
               src={form.image}
               alt="Preview of the selected event image"
-              className="mt-2 h-24 w-40 rounded object-cover"
+              className="h-24 w-40 rounded object-cover"
             />
-          )}
-          {errors.image && (
-            <span className="text-xs text-red-700">{errors.image}</span>
           )}
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <div className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-slate-700">Starts</span>
-            <input
-              type="datetime-local"
-              value={form.startDateTime}
-              onChange={(e) => update("startDateTime", e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800"
-            />
-            {errors.startDateTime && (
-              <span className="text-xs text-red-700">
-                {errors.startDateTime}
-              </span>
-            )}
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-slate-700">Ends</span>
-            <input
-              type="datetime-local"
-              value={form.endDateTime}
-              onChange={(e) => update("endDateTime", e.target.value)}
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800"
-            />
-            {errors.endDateTime && (
-              <span className="text-xs text-red-700">{errors.endDateTime}</span>
-            )}
-          </div>
+          <TextField
+            label="Starts"
+            type="datetime-local"
+            value={form.startDateTime}
+            onChange={(e) => update("startDateTime", e.target.value)}
+            error={errors.startDateTime}
+          />
+          <TextField
+            label="Ends"
+            type="datetime-local"
+            value={form.endDateTime}
+            onChange={(e) => update("endDateTime", e.target.value)}
+            error={errors.endDateTime}
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-4">

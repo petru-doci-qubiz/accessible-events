@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { UsersTable, type UserSortKey } from "@/features/admin/UsersTable";
 import { EditUserModal } from "@/features/admin/EditUserModal";
+import { ConfirmDeleteUsersModal } from "@/features/admin/ConfirmDeleteUsersModal";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { pluralize } from "@/lib/pluralize";
 
 const PAGE_SIZE = 15;
@@ -30,7 +32,9 @@ export function AdminUsersPage() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [editing, setEditing] = useState<User | null>(null);
   const announce = useAnnounce();
-  const headingRef = useRef<HTMLDivElement>(null);
+  useDocumentTitle("Users – Admin");
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   // The Delete button disappears once the selection is cleared; move focus to
   // the page heading afterwards so it isn't dropped to <body>.
   const [focusHeading, setFocusHeading] = useState(false);
@@ -72,12 +76,15 @@ export function AdminUsersPage() {
     );
   };
 
+  const selectedNames = users
+    .filter((user) => selectedIds.has(user.id))
+    .map((user) => user.name);
+
   const handleDelete = () => {
-    const names = users
-      .filter((user) => selectedIds.has(user.id))
-      .map((user) => user.name);
+    const names = selectedNames;
     const remaining = users.length - names.length;
 
+    setConfirmingDelete(false);
     deleteUsers([...selectedIds]);
     setSelectedIds(new Set());
     setFocusHeading(true);
@@ -120,17 +127,17 @@ export function AdminUsersPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <div
+          <h1
             ref={headingRef}
             tabIndex={-1}
             className="text-2xl font-semibold text-slate-800 focus:outline-none"
           >
             Admin — users
-          </div>
+          </h1>
           <div className="text-sm text-slate-600">{rangeLabel} users</div>
         </div>
         {selectionCount > 0 && (
-          <Button variant="danger" onClick={handleDelete}>
+          <Button variant="danger" onClick={() => setConfirmingDelete(true)}>
             Delete account{selectionCount > 1 ? "s" : ""} ({selectionCount})
           </Button>
         )}
@@ -153,6 +160,13 @@ export function AdminUsersPage() {
           onPageChange={handlePageChange}
         />
       </div>
+
+      <ConfirmDeleteUsersModal
+        open={confirmingDelete}
+        names={selectedNames}
+        onCancel={() => setConfirmingDelete(false)}
+        onConfirm={handleDelete}
+      />
 
       <EditUserModal
         user={editing}

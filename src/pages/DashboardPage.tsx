@@ -6,12 +6,14 @@ import { useAnnounce } from "@/hooks/useAnnounce";
 import { EventCard } from "@/features/events/EventCard";
 import { Carousel } from "@/components/ui/Carousel";
 import { pluralize } from "@/lib/pluralize";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 export function DashboardPage() {
   const { currentUser } = useAuth();
   const events = useEvents();
   const { registeredIds, unregister } = useRegistrations();
   const announce = useAnnounce();
+  useDocumentTitle("Dashboard");
 
   const myEventsListRef = useRef<HTMLUListElement>(null);
   const myEventsHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -69,9 +71,9 @@ export function DashboardPage() {
   return (
     <div className="flex flex-col gap-10">
       <div>
-        <div className="text-2xl font-semibold text-slate-800">
+        <h1 className="text-2xl font-semibold text-slate-800">
           Hello, {currentUser?.name?.split(" ")[0]}
-        </div>
+        </h1>
         <div className="text-sm text-slate-600">
           Here is what is happening with your events.
         </div>
@@ -115,9 +117,9 @@ export function DashboardPage() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <div className="text-lg font-semibold text-slate-800">
+        <h2 className="text-lg font-semibold text-slate-800">
           Upcoming events
-        </div>
+        </h2>
         <Carousel
           items={upcomingEvents}
           perView={4}

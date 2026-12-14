@@ -70,7 +70,8 @@ function syncBackground() {
  * - renders at the end of <body> and makes the rest of the page `inert`, so
  *   keyboard, mouse and screen reader (browse mode, headings list, ...) users
  *   cannot reach anything behind it, and the page behind does not scroll;
- * - moves focus in on open, keeps Tab inside the dialog and pulls focus back
+ * - moves focus in on open (to a `data-autofocus` child if there is one),
+ *   keeps Tab inside the dialog and pulls focus back
  *   if it ever lands outside;
  * - closes on Escape and returns focus to the trigger on close.
  */
@@ -92,7 +93,12 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
 
     openModals.push(backdrop);
     syncBackground();
-    panelRef.current?.focus();
+    // A child marked data-autofocus (e.g. the safe default action) gets
+    // focus first; otherwise the dialog itself, so its title is read.
+    const initialFocus =
+      panelRef.current?.querySelector<HTMLElement>("[data-autofocus]") ??
+      panelRef.current;
+    initialFocus?.focus();
 
     // Safety net: if focus ever ends up outside the top-most dialog, bring it
     // back to the dialog.

@@ -5,12 +5,14 @@ import { EventCard } from "@/features/events/EventCard";
 import { EventFilters } from "@/features/events/EventFilters";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { pluralize } from "@/lib/pluralize";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 export function EventsPage() {
   const events = useEvents();
   const { registeredIds } = useRegistrations();
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");
+  useDocumentTitle("Events");
 
   const locations = useMemo(
     () => Array.from(new Set(events.map((event) => event.location))).sort(),
@@ -51,7 +53,7 @@ export function EventsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <div className="text-2xl font-semibold text-slate-800">Events</div>
+        <h1 className="text-2xl font-semibold text-slate-800">Events</h1>
         <div className="text-sm text-slate-600">Find something to attend.</div>
       </div>
 
