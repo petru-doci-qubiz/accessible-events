@@ -6,6 +6,10 @@ export type UserSortKey = "name" | "registeredAt";
 
 interface UsersTableProps {
   users: User[];
+  /** 0-based index of the first row in the full (unpaginated) list. */
+  startIndex: number;
+  /** Total number of users across all pages. */
+  total: number;
   selectedIds: Set<string>;
   sort: SortState<UserSortKey> | null;
   onToggleSelect: (id: string) => void;
@@ -37,6 +41,8 @@ const SORT_BUTTON_CLASSES = "rounded font-medium hover:text-slate-700";
 
 export function UsersTable({
   users,
+  startIndex,
+  total,
   selectedIds,
   sort,
   onToggleSelect,
@@ -80,39 +86,42 @@ export function UsersTable({
         </tr>
       </thead>
       <tbody>
-        {users.map((user) => (
-          <tr
-            key={user.id}
-            className="border-b border-slate-100 hover:bg-slate-50"
-          >
-            <td className="px-3 py-2">
-              <input
-                type="checkbox"
-                checked={selectedIds.has(user.id)}
-                onChange={() => onToggleSelect(user.id)}
-                aria-label={`Select ${user.name}`}
-              />
-            </td>
-            <td className="px-3 py-2 font-medium text-slate-800">
-              {user.name}
-            </td>
-            <td className="px-3 py-2 text-slate-500">{user.email}</td>
-            <td className="px-3 py-2 text-slate-500">{user.role}</td>
-            <td className="px-3 py-2 text-slate-500">
-              {formatDate(user.registeredAt)}
-            </td>
-            <td className="px-3 py-2">
-              <button
-                type="button"
-                onClick={() => onEdit(user)}
-                aria-label={`Edit ${user.name}`}
-                className="rounded px-1 text-slate-500 hover:text-brand-600"
-              >
-                <span aria-hidden="true">✎</span>
-              </button>
-            </td>
-          </tr>
-        ))}
+        {users.map((user, offset) => {
+          const positionText = `user ${startIndex + offset + 1} of ${total}`;
+          return (
+            <tr
+              key={user.id}
+              className="border-b border-slate-100 hover:bg-slate-50"
+            >
+              <td className="px-3 py-2">
+                <input
+                  type="checkbox"
+                  checked={selectedIds.has(user.id)}
+                  onChange={() => onToggleSelect(user.id)}
+                  aria-label={`Select ${user.name}, ${positionText}`}
+                />
+              </td>
+              <td className="px-3 py-2 font-medium text-slate-800">
+                {user.name}
+              </td>
+              <td className="px-3 py-2 text-slate-500">{user.email}</td>
+              <td className="px-3 py-2 text-slate-500">{user.role}</td>
+              <td className="px-3 py-2 text-slate-500">
+                {formatDate(user.registeredAt)}
+              </td>
+              <td className="px-3 py-2">
+                <button
+                  type="button"
+                  onClick={() => onEdit(user)}
+                  aria-label={`Edit ${user.name}, ${positionText}`}
+                  className="rounded px-1 text-slate-500 hover:text-brand-600"
+                >
+                  <span aria-hidden="true">✎</span>
+                </button>
+              </td>
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   );

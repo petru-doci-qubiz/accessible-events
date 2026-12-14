@@ -29,9 +29,13 @@ export function BuyTicketModal({
   const [name, setName] = useState("");
   const [expiry, setExpiry] = useState("");
   const [cvc, setCvc] = useState("");
+  // Re-mounts the result message on every attempt, so a second identical
+  // error ("could not be processed") is announced again.
+  const [attempt, setAttempt] = useState(0);
 
   const handleSubmit = (formEvent: React.FormEvent) => {
     formEvent.preventDefault();
+    setAttempt((current) => current + 1);
     onPay();
   };
 
@@ -77,17 +81,26 @@ export function BuyTicketModal({
 
   return (
     <Modal open={open} title={`Buy ticket — ${event.name}`} onClose={onClose}>
-      {result && (
-        <div
-          className={`mb-4 rounded-md px-3 py-2 text-sm ${
-            result.type === "success"
-              ? "bg-green-50 text-green-700"
-              : "bg-red-50 text-red-600"
-          }`}
-        >
-          {result.text}
-        </div>
-      )}
+      {/* Both regions are always rendered so screen readers pick up the
+          message when it appears: errors interrupt (alert), success waits
+          (status). */}
+      <div role="alert" aria-atomic="true">
+        {result?.type === "error" && (
+          <div
+            key={attempt}
+            className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-600"
+          >
+            {result.text}
+          </div>
+        )}
+      </div>
+      <div role="status" aria-atomic="true">
+        {result?.type === "success" && (
+          <div className="mb-4 rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">
+            {result.text}
+          </div>
+        )}
+      </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">

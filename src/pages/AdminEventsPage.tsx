@@ -4,14 +4,24 @@ import { getEvents, addEvent } from "@/lib/repositories/eventRepository";
 import { Button } from "@/components/ui/Button";
 import { EventCard } from "@/features/events/EventCard";
 import { AddEventModal } from "@/features/admin/AddEventModal";
+import { useAnnounce } from "@/hooks/useAnnounce";
+import { pluralize } from "@/lib/pluralize";
 
 export function AdminEventsPage() {
   const [events, setEvents] = useState<EventItem[]>(() => getEvents());
   const [modalOpen, setModalOpen] = useState(false);
+  const announce = useAnnounce();
 
   const handleCreate = (input: NewEventInput) => {
-    addEvent(input);
-    setEvents(getEvents());
+    const created = addEvent(input);
+    const nextEvents = getEvents();
+    setEvents(nextEvents);
+
+    const position =
+      nextEvents.findIndex((event) => event.id === created.id) + 1;
+    announce(
+      `Event ${created.name} created. It is event ${position} of ${nextEvents.length}.`,
+    );
   };
 
   return (
@@ -22,17 +32,26 @@ export function AdminEventsPage() {
             All events
           </div>
           <div className="text-sm text-slate-400">
-            {events.length} events in the platform.
+            {pluralize(events.length, "event")} in the platform.
           </div>
         </div>
         <Button onClick={() => setModalOpen(true)}>Add event</Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {events.map((event) => (
-          <EventCard key={event.id} event={event} />
+      <ul
+        role="list"
+        aria-label="All events"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {events.map((event, index) => (
+          <li key={event.id}>
+            <EventCard
+              event={event}
+              position={{ index: index + 1, total: events.length }}
+            />
+          </li>
         ))}
-      </div>
+      </ul>
 
       <AddEventModal
         open={modalOpen}

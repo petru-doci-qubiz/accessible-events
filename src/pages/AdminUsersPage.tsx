@@ -1,12 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { User, UserRole } from "@/types";
 import { useUsers } from "@/hooks/useUsers";
 import { useSortableData } from "@/hooks/useSortableData";
 import { usePagination } from "@/hooks/usePagination";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import { Button } from "@/components/ui/Button";
 import { Pagination } from "@/components/ui/Pagination";
 import { UsersTable, type UserSortKey } from "@/features/admin/UsersTable";
 import { EditUserModal } from "@/features/admin/EditUserModal";
+import { pluralize } from "@/lib/pluralize";
 
 const PAGE_SIZE = 15;
 
@@ -15,10 +17,23 @@ const SORT_ACCESSORS: Record<UserSortKey, (user: User) => string> = {
   registeredAt: (user) => user.registeredAt,
 };
 
+/** "Jane", "Jane and John", "Jane, John and Ana". */
+function joinNames(names: string[]): string {
+  if (names.length <= 1) {
+    return names.join("");
+  }
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
 export function AdminUsersPage() {
   const { users, updateUser, deleteUsers } = useUsers();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [editing, setEditing] = useState<User | null>(null);
+  const announce = useAnnounce();
+  const headingRef = useRef<HTMLDivElement>(null);
+  // The Delete button disappears once the selection is cleared; move focus to
+  // the page heading afterwards so it isn't dropped to <body>.
+  const [focusHeading, setFocusHeading] = useState(false);
 
   const { sorted, sort, toggleSort } = useSortableData<User, UserSortKey>(
     users,
@@ -33,21 +48,45 @@ export function AdminUsersPage() {
     PAGE_SIZE,
   );
 
+  const pageStartIndex = (page - 1) * PAGE_SIZE;
+
+  useEffect(() => {
+    if (focusHeading) {
+      headingRef.current?.focus();
+      setFocusHeading(false);
+    }
+  }, [focusHeading]);
+
   const toggleSelect = (id: string) => {
-    setSelectedIds((current) => {
-      const next = new Set(current);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
+    const next = new Set(selectedIds);
+    if (next.has(id)) {
+      next.delete(id);
+    } else {
+      next.add(id);
+    }
+    setSelectedIds(next);
+    announce(
+      next.size === 0
+        ? "No users selected."
+        : `${pluralize(next.size, "user")} selected.`,
+    );
   };
 
   const handleDelete = () => {
+    const names = users
+      .filter((user) => selectedIds.has(user.id))
+      .map((user) => user.name);
+    const remaining = users.length - names.length;
+
     deleteUsers([...selectedIds]);
     setSelectedIds(new Set());
+    setFocusHeading(true);
+    announce(
+      `Deleted ${pluralize(names.length, "account")}: ${joinNames(names)}. ${pluralize(
+        remaining,
+        "user",
+      )} remaining.`,
+    );
   };
 
   const handleSave = (
@@ -55,6 +94,19 @@ export function AdminUsersPage() {
     changes: { name: string; role: UserRole },
   ) => {
     updateUser(id, changes);
+    announce(`Changes saved for ${changes.name}. Role: ${changes.role}.`);
+  };
+
+  const handlePageChange = (nextPage: number) => {
+    if (nextPage === page) {
+      return;
+    }
+    goToPage(nextPage);
+    const start = (nextPage - 1) * PAGE_SIZE + 1;
+    const end = Math.min(nextPage * PAGE_SIZE, sorted.length);
+    announce(
+      `Page ${nextPage} of ${pageCount}. Showing users ${start} to ${end} of ${sorted.length}.`,
+    );
   };
 
   const selectionCount = selectedIds.size;
@@ -68,7 +120,11 @@ export function AdminUsersPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-2xl font-semibold text-slate-800">
+          <div
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-2xl font-semibold text-slate-800 focus:outline-none"
+          >
             Admin — users
           </div>
           <div className="text-sm text-slate-400">{rangeLabel} users</div>
@@ -83,13 +139,19 @@ export function AdminUsersPage() {
       <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
         <UsersTable
           users={pageItems}
+          startIndex={pageStartIndex}
+          total={sorted.length}
           selectedIds={selectedIds}
           sort={sort}
           onToggleSelect={toggleSelect}
           onToggleSort={toggleSort}
           onEdit={setEditing}
         />
-        <Pagination page={page} pageCount={pageCount} onPageChange={goToPage} />
+        <Pagination
+          page={page}
+          pageCount={pageCount}
+          onPageChange={handlePageChange}
+        />
       </div>
 
       <EditUserModal

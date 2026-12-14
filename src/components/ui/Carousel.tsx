@@ -1,11 +1,13 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useCarousel } from "@/hooks/useCarousel";
+import { useAnnounce } from "@/hooks/useAnnounce";
 
 interface CarouselProps<T> {
   items: T[];
   perView?: number;
   getKey: (item: T) => string;
-  renderItem: (item: T) => ReactNode;
+  /** `index` is the item's 0-based position in the full `items` list. */
+  renderItem: (item: T, index: number) => ReactNode;
   /** Accessible name for the carousel region. */
   label?: string;
 }
@@ -24,10 +26,27 @@ export function Carousel<T>({
   renderItem,
   label = "Carousel",
 }: CarouselProps<T>) {
-  const { visibleItems, canGoPrev, canGoNext, next, prev } = useCarousel(
-    items,
-    perView,
-  );
+  const { visibleItems, startIndex, canGoPrev, canGoNext, next, prev } =
+    useCarousel(items, perView);
+  const announce = useAnnounce();
+
+  const rangeStart = items.length === 0 ? 0 : startIndex + 1;
+  const rangeEnd = startIndex + visibleItems.length;
+  const rangeText = `${rangeStart} to ${rangeEnd} of ${items.length}`;
+
+  // Tell screen reader users which items are now shown after paging.
+  // Compared with the previous value (not "first render") so StrictMode's
+  // double effect run doesn't announce on page load.
+  const announcedStart = useRef(startIndex);
+  useEffect(() => {
+    if (announcedStart.current === startIndex) {
+      return;
+    }
+    announcedStart.current = startIndex;
+    announce(`Showing ${label.toLowerCase()} ${rangeText}.`);
+    // Only announce when the window moves, not when the label text changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startIndex]);
 
   return (
     <div
@@ -40,23 +59,27 @@ export function Carousel<T>({
         type="button"
         onClick={canGoPrev ? prev : undefined}
         aria-disabled={!canGoPrev}
-        aria-label="Previous events"
+        aria-label={`Previous ${label.toLowerCase()}`}
         className={ARROW_CLASSES}
       >
         <span aria-hidden="true">‹</span>
       </button>
 
-      <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {visibleItems.map((item) => (
-          <div key={getKey(item)}>{renderItem(item)}</div>
+      <ul
+        role="list"
+        aria-label={`${label}, showing ${rangeText}`}
+        className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {visibleItems.map((item, offset) => (
+          <li key={getKey(item)}>{renderItem(item, startIndex + offset)}</li>
         ))}
-      </div>
+      </ul>
 
       <button
         type="button"
         onClick={canGoNext ? next : undefined}
         aria-disabled={!canGoNext}
-        aria-label="Next events"
+        aria-label={`Next ${label.toLowerCase()}`}
         className={ARROW_CLASSES}
       >
         <span aria-hidden="true">›</span>

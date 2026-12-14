@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 
 interface ModalProps {
   open: boolean;
@@ -23,24 +24,95 @@ const FOCUSABLE_SELECTOR = [
 ].join(",");
 
 /**
- * Accessible modal dialog: moves focus in on open, keeps Tab inside the
- * dialog, closes on Escape and returns focus to the trigger on close.
+ * Body children with this attribute stay usable while a modal is open
+ * (e.g. the screen reader live regions, so announcements still work).
+ */
+export const KEEP_ACTIVE_ATTRIBUTE = "data-modal-keep-active";
+
+// Open modals, oldest first. Only the top one is usable; everything else on
+// the page (including modals underneath it) is made `inert`.
+const openModals: HTMLElement[] = [];
+// Elements this module made inert, so only those are restored.
+const inertedByModal = new Set<Element>();
+let previousBodyOverflow = "";
+
+function syncBackground() {
+  inertedByModal.forEach((element) => element.removeAttribute("inert"));
+  inertedByModal.clear();
+
+  const top = openModals[openModals.length - 1];
+  if (!top) {
+    document.body.style.overflow = previousBodyOverflow;
+    return;
+  }
+
+  if (openModals.length === 1) {
+    previousBodyOverflow = document.body.style.overflow;
+  }
+  document.body.style.overflow = "hidden";
+
+  for (const element of Array.from(document.body.children)) {
+    if (
+      element === top ||
+      element.tagName === "SCRIPT" ||
+      element.hasAttribute(KEEP_ACTIVE_ATTRIBUTE) ||
+      element.hasAttribute("inert")
+    ) {
+      continue;
+    }
+    element.setAttribute("inert", "");
+    inertedByModal.add(element);
+  }
+}
+
+/**
+ * Accessible modal dialog:
+ * - renders at the end of <body> and makes the rest of the page `inert`, so
+ *   keyboard, mouse and screen reader (browse mode, headings list, ...) users
+ *   cannot reach anything behind it, and the page behind does not scroll;
+ * - moves focus in on open, keeps Tab inside the dialog and pulls focus back
+ *   if it ever lands outside;
+ * - closes on Escape and returns focus to the trigger on close.
  */
 export function Modal({ open, title, onClose, children }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
+  const backdropRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (!open) {
+    const backdrop = backdropRef.current;
+    if (!open || !backdrop) {
       return;
     }
     const previouslyFocused =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
+
+    openModals.push(backdrop);
+    syncBackground();
     panelRef.current?.focus();
 
+    // Safety net: if focus ever ends up outside the top-most dialog, bring it
+    // back to the dialog.
+    const handleFocusIn = (event: FocusEvent) => {
+      const isTopModal = openModals[openModals.length - 1] === backdrop;
+      if (
+        isTopModal &&
+        event.target instanceof Node &&
+        !panelRef.current?.contains(event.target)
+      ) {
+        panelRef.current?.focus();
+      }
+    };
+    document.addEventListener("focusin", handleFocusIn);
+
     return () => {
+      document.removeEventListener("focusin", handleFocusIn);
+      openModals.splice(openModals.indexOf(backdrop), 1);
+      // Restore the page first: an inert element cannot take focus back.
+      syncBackground();
       if (previouslyFocused?.isConnected) {
         previouslyFocused.focus();
       }
@@ -81,8 +153,17 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+  return createPortal(
+    <div
+      ref={backdropRef}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      // Clicking the backdrop must not move focus out of the dialog.
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          event.preventDefault();
+        }
+      }}
+    >
       <div
         ref={panelRef}
         role="dialog"
@@ -108,6 +189,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
         </div>
         <div className="px-5 py-4">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

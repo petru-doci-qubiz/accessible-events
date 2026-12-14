@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
+import { AnnouncerProvider } from "./context/AnnouncerContext";
 import { ensureSeedData } from "./lib/seed";
 import "./index.css";
 
@@ -16,9 +17,11 @@ if (!rootElement) {
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
+      <AnnouncerProvider>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </AnnouncerProvider>
     </BrowserRouter>
   </React.StrictMode>,
 );

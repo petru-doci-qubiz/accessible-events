@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { findEventById } from "@/lib/repositories/eventRepository";
 import { useRegistrations } from "@/hooks/useRegistrations";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import { Button } from "@/components/ui/Button";
 import {
   BuyTicketModal,
@@ -14,6 +15,7 @@ export function EventDetailPage() {
   const { eventId } = useParams();
   const navigate = useNavigate();
   const { isRegistered, register } = useRegistrations();
+  const announce = useAnnounce();
   const [modalOpen, setModalOpen] = useState(false);
   const [result, setResult] = useState<PaymentResult | null>(null);
 
@@ -38,6 +40,9 @@ export function EventDetailPage() {
           text: "Payment successful. See you there!",
         });
         setModalOpen(false);
+        announce(
+          `Payment successful. ${event.name} was added to my events. See you there!`,
+        );
         break;
       case "error":
         setResult({

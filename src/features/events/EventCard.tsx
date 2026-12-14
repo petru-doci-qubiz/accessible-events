@@ -8,6 +8,11 @@ interface EventCardProps {
   to?: string;
   onDismiss?: (eventId: string) => void;
   badge?: string;
+  /**
+   * Where this card sits in its list (1-based). Screen readers then hear
+   * "Jazz Night, event 2 of 8" and the dismiss button names the same item.
+   */
+  position?: { index: number; total: number };
 }
 
 /**
@@ -16,7 +21,17 @@ interface EventCardProps {
  * click anywhere on it. The dismiss button sits above that overlay (z-10) and
  * comes after the link in the DOM, so the Tab order is: card, then its ×.
  */
-export function EventCard({ event, to, onDismiss, badge }: EventCardProps) {
+export function EventCard({
+  event,
+  to,
+  onDismiss,
+  badge,
+  position,
+}: EventCardProps) {
+  const positionText = position
+    ? `event ${position.index} of ${position.total}`
+    : "";
+
   return (
     <div
       className={`relative flex h-full flex-col overflow-hidden rounded-lg border border-slate-200 bg-white ${
@@ -41,9 +56,17 @@ export function EventCard({ event, to, onDismiss, badge }: EventCardProps) {
               className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
             >
               {event.name}
+              {positionText && (
+                <span className="sr-only">, {positionText}</span>
+              )}
             </Link>
           ) : (
-            event.name
+            <>
+              {event.name}
+              {positionText && (
+                <span className="sr-only">, {positionText}</span>
+              )}
+            </>
           )}
         </div>
         <div className="text-xs text-slate-400">{event.location}</div>
@@ -60,7 +83,10 @@ export function EventCard({ event, to, onDismiss, badge }: EventCardProps) {
         <button
           type="button"
           onClick={() => onDismiss(event.id)}
-          aria-label={`Remove ${event.name} from my events`}
+          aria-label={`Remove ${event.name}${
+            positionText ? `, ${positionText},` : ""
+          } from my events`}
+          data-dismiss-button
           className="absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-slate-900/60 text-white hover:bg-slate-900/80 focus-visible:ring-2 focus-visible:ring-white"
         >
           <span aria-hidden="true">×</span>

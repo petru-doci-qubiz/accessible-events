@@ -1,14 +1,23 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useEvents } from "@/hooks/useEvents";
 import { useRegistrations } from "@/hooks/useRegistrations";
+import { useAnnounce } from "@/hooks/useAnnounce";
 import { EventCard } from "@/features/events/EventCard";
 import { Carousel } from "@/components/ui/Carousel";
+import { pluralize } from "@/lib/pluralize";
 
 export function DashboardPage() {
   const { currentUser } = useAuth();
   const events = useEvents();
   const { registeredIds, unregister } = useRegistrations();
+  const announce = useAnnounce();
+
+  const myEventsListRef = useRef<HTMLUListElement>(null);
+  const myEventsHeadingRef = useRef<HTMLHeadingElement>(null);
+  // Index of the card that was removed, so focus can land on its neighbour
+  // instead of being dropped to <body> when the button disappears.
+  const [removedIndex, setRemovedIndex] = useState<number | null>(null);
 
   const myEvents = useMemo(
     () => events.filter((event) => registeredIds.includes(event.id)),
@@ -19,6 +28,41 @@ export function DashboardPage() {
     () => events.filter((event) => !registeredIds.includes(event.id)),
     [events, registeredIds],
   );
+
+  const handleRemove = (eventId: string) => {
+    const index = myEvents.findIndex((event) => event.id === eventId);
+    const event = myEvents[index];
+    if (!event) {
+      return;
+    }
+    unregister(eventId);
+    setRemovedIndex(index);
+
+    const remaining = myEvents.length - 1;
+    announce(
+      `${event.name} removed from my events. ${
+        remaining === 0
+          ? "You have no events left."
+          : `${pluralize(remaining, "event")} left.`
+      }`,
+    );
+  };
+
+  useEffect(() => {
+    if (removedIndex === null) {
+      return;
+    }
+    const buttons =
+      myEventsListRef.current?.querySelectorAll<HTMLButtonElement>(
+        "[data-dismiss-button]",
+      );
+    const target =
+      buttons && buttons.length > 0
+        ? buttons[Math.min(removedIndex, buttons.length - 1)]
+        : myEventsHeadingRef.current;
+    target?.focus();
+    setRemovedIndex(null);
+  }, [removedIndex]);
 
   const eventUrl = (eventId: string) => `/events/${eventId}`;
 
@@ -34,23 +78,39 @@ export function DashboardPage() {
       </div>
 
       <section className="flex flex-col gap-4">
-        <div className="text-lg font-semibold text-slate-800">My events</div>
+        <h2
+          ref={myEventsHeadingRef}
+          tabIndex={-1}
+          className="text-lg font-semibold text-slate-800 focus:outline-none"
+        >
+          My events
+          <span className="sr-only">
+            , {pluralize(myEvents.length, "event")}
+          </span>
+        </h2>
         {myEvents.length === 0 ? (
           <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-400">
             You have not signed up for any events yet.
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {myEvents.map((event) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                to={eventUrl(event.id)}
-                onDismiss={unregister}
-                badge="Going"
-              />
+          <ul
+            ref={myEventsListRef}
+            role="list"
+            aria-label="My events"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {myEvents.map((event, index) => (
+              <li key={event.id}>
+                <EventCard
+                  event={event}
+                  to={eventUrl(event.id)}
+                  onDismiss={handleRemove}
+                  badge="Going"
+                  position={{ index: index + 1, total: myEvents.length }}
+                />
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </section>
 
@@ -63,8 +123,12 @@ export function DashboardPage() {
           perView={4}
           label="Upcoming events"
           getKey={(event) => event.id}
-          renderItem={(event) => (
-            <EventCard event={event} to={eventUrl(event.id)} />
+          renderItem={(event, index) => (
+            <EventCard
+              event={event}
+              to={eventUrl(event.id)}
+              position={{ index: index + 1, total: upcomingEvents.length }}
+            />
           )}
         />
       </section>

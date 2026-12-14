@@ -1,8 +1,10 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useEvents } from "@/hooks/useEvents";
 import { useRegistrations } from "@/hooks/useRegistrations";
 import { EventCard } from "@/features/events/EventCard";
 import { EventFilters } from "@/features/events/EventFilters";
+import { useAnnounce } from "@/hooks/useAnnounce";
+import { pluralize } from "@/lib/pluralize";
 
 export function EventsPage() {
   const events = useEvents();
@@ -25,6 +27,27 @@ export function EventsPage() {
     });
   }, [events, search, location]);
 
+  // Tell screen reader users how many results the filters left, after they
+  // pause typing. Compared with the last announced filters (not "first
+  // render") so StrictMode's double effect run doesn't announce on load.
+  const announce = useAnnounce();
+  const filterKey = `${search}\u0000${location}`;
+  const announcedFilterKey = useRef(filterKey);
+  useEffect(() => {
+    if (announcedFilterKey.current === filterKey) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      announcedFilterKey.current = filterKey;
+      announce(
+        filtered.length === 0
+          ? "No events match your filters."
+          : `${pluralize(filtered.length, "event")} found.`,
+      );
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [filterKey, filtered.length, announce]);
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -45,16 +68,22 @@ export function EventsPage() {
           No events match your filters.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {filtered.map((event) => (
-            <EventCard
-              key={event.id}
-              event={event}
-              to={`/events/${event.id}`}
-              badge={registeredIds.includes(event.id) ? "Going" : undefined}
-            />
+        <ul
+          role="list"
+          aria-label="Events"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {filtered.map((event, index) => (
+            <li key={event.id}>
+              <EventCard
+                event={event}
+                to={`/events/${event.id}`}
+                badge={registeredIds.includes(event.id) ? "Going" : undefined}
+                position={{ index: index + 1, total: filtered.length }}
+              />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );
