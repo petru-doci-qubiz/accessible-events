@@ -13,7 +13,8 @@ interface EventCardProps {
 /**
  * The event name is a real link (one Tab stop per card). Its ::after
  * pseudo-element is stretched over the whole card so mouse users can still
- * click anywhere on it. The dismiss button sits above that overlay (z-10).
+ * click anywhere on it. The dismiss button sits above that overlay (z-10) and
+ * comes after the link in the DOM, so the Tab order is: card, then its ×.
  */
 export function EventCard({ event, to, onDismiss, badge }: EventCardProps) {
   return (
@@ -24,16 +25,6 @@ export function EventCard({ event, to, onDismiss, badge }: EventCardProps) {
           : ""
       }`}
     >
-      {onDismiss && (
-        <button
-          type="button"
-          onClick={() => onDismiss(event.id)}
-          aria-label={`Remove ${event.name} from my events`}
-          className="absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-slate-900/60 text-white hover:bg-slate-900/80 focus-visible:ring-2 focus-visible:ring-white"
-        >
-          <span aria-hidden="true">×</span>
-        </button>
-      )}
       <div className="relative">
         <img src={event.image} className="h-36 w-full object-cover" />
         {badge && (
@@ -63,6 +54,18 @@ export function EventCard({ event, to, onDismiss, badge }: EventCardProps) {
           {formatCurrency(event.price)}
         </div>
       </div>
+      {/* Last in the DOM so Tab reaches the card link first, then its dismiss
+          button; it is still drawn in the top-right corner. */}
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={() => onDismiss(event.id)}
+          aria-label={`Remove ${event.name} from my events`}
+          className="absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-slate-900/60 text-white hover:bg-slate-900/80 focus-visible:ring-2 focus-visible:ring-white"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      )}
     </div>
   );
 }
