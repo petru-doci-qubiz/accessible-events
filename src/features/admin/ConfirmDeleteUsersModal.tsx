@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 
@@ -18,13 +19,19 @@ export function ConfirmDeleteUsersModal({
   onCancel,
   onConfirm,
 }: ConfirmDeleteUsersModalProps) {
+  const descriptionId = useId();
   const count = names.length;
   const noun = count === 1 ? "account" : "accounts";
 
   return (
-    <Modal open={open} title={`Delete ${count} ${noun}?`} onClose={onCancel}>
+    <Modal
+      open={open}
+      title={`Delete ${count} ${noun}?`}
+      onClose={onCancel}
+      describedBy={descriptionId}
+    >
       <div className="flex flex-col gap-4">
-        <p className="text-sm text-slate-700">
+        <p id={descriptionId} className="text-sm text-slate-700">
           The following {noun} will be permanently deleted. This cannot be
           undone.
         </p>

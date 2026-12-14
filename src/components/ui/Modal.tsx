@@ -12,6 +12,11 @@ interface ModalProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /**
+   * id of the element that explains the dialog (e.g. a confirmation
+   * message), so screen readers read it together with the title on open.
+   */
+  describedBy?: string;
 }
 
 const FOCUSABLE_SELECTOR = [
@@ -75,7 +80,13 @@ function syncBackground() {
  *   if it ever lands outside;
  * - closes on Escape and returns focus to the trigger on close.
  */
-export function Modal({ open, title, onClose, children }: ModalProps) {
+export function Modal({
+  open,
+  title,
+  onClose,
+  children,
+  describedBy,
+}: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
@@ -175,6 +186,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={describedBy}
         tabIndex={-1}
         onKeyDown={handleKeyDown}
         className="w-full max-w-lg rounded-lg bg-white shadow-xl focus:outline-none"

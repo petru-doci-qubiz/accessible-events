@@ -4,6 +4,8 @@ import { useEvents } from "@/hooks/useEvents";
 import { useRegistrations } from "@/hooks/useRegistrations";
 import { useAnnounce } from "@/hooks/useAnnounce";
 import { EventCard } from "@/features/events/EventCard";
+import { ConfirmRemoveEventModal } from "@/features/events/ConfirmRemoveEventModal";
+import type { EventItem } from "@/types";
 import { Carousel } from "@/components/ui/Carousel";
 import { pluralize } from "@/lib/pluralize";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
@@ -20,6 +22,8 @@ export function DashboardPage() {
   // Index of the card that was removed, so focus can land on its neighbour
   // instead of being dropped to <body> when the button disappears.
   const [removedIndex, setRemovedIndex] = useState<number | null>(null);
+  // Event waiting for the user to confirm its removal (dialog open).
+  const [pendingRemoval, setPendingRemoval] = useState<EventItem | null>(null);
 
   const myEvents = useMemo(
     () => events.filter((event) => registeredIds.includes(event.id)),
@@ -30,6 +34,28 @@ export function DashboardPage() {
     () => events.filter((event) => !registeredIds.includes(event.id)),
     [events, registeredIds],
   );
+
+  // The × button only asks; the event is removed once the user confirms.
+  const requestRemove = (eventId: string) => {
+    const event = myEvents.find((item) => item.id === eventId);
+    if (event) {
+      setPendingRemoval(event);
+    }
+  };
+
+  // Closing the dialog returns focus to the × button, which still reads
+  // "Remove …", so say that nothing was removed.
+  const cancelRemove = () => {
+    if (pendingRemoval) {
+      announce(`${pendingRemoval.name} kept in my events.`);
+    }
+    setPendingRemoval(null);
+  };
+
+  const confirmRemove = (event: EventItem) => {
+    setPendingRemoval(null);
+    handleRemove(event.id);
+  };
 
   const handleRemove = (eventId: string) => {
     const index = myEvents.findIndex((event) => event.id === eventId);
@@ -106,7 +132,7 @@ export function DashboardPage() {
                 <EventCard
                   event={event}
                   to={eventUrl(event.id)}
-                  onDismiss={handleRemove}
+                  onDismiss={requestRemove}
                   badge="Going"
                   position={{ index: index + 1, total: myEvents.length }}
                 />
@@ -134,6 +160,12 @@ export function DashboardPage() {
           )}
         />
       </section>
+
+      <ConfirmRemoveEventModal
+        event={pendingRemoval}
+        onCancel={cancelRemove}
+        onConfirm={confirmRemove}
+      />
     </div>
   );
 }
