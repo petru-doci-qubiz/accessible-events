@@ -5,6 +5,14 @@ import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { DEMO_CREDENTIALS } from "@/data/seedUsers";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { useAnnounce } from "@/hooks/useAnnounce";
+
+type DemoAccount = keyof typeof DEMO_CREDENTIALS;
+
+const DEMO_ACCOUNTS: { key: DemoAccount; label: string }[] = [
+  { key: "admin", label: "Admin" },
+  { key: "user", label: "User" },
+];
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -16,6 +24,18 @@ export function LoginPage() {
   // ("Invalid email or password") is announced again.
   const [attempt, setAttempt] = useState(0);
   useDocumentTitle("Log in");
+  const announce = useAnnounce();
+
+  // Fills the form with a demo account. Focus stays on the button, so the
+  // result is announced instead of being silent.
+  const fillDemoAccount = (key: DemoAccount, label: string) => {
+    setEmail(DEMO_CREDENTIALS[key].email);
+    setPassword(DEMO_CREDENTIALS[key].password);
+    setError("");
+    announce(
+      `${label} demo account filled in: email ${DEMO_CREDENTIALS[key].email} and password. Press Log in to continue.`,
+    );
+  };
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -72,15 +92,25 @@ export function LoginPage() {
         </form>
 
         <div className="mt-6 rounded-md bg-slate-50 p-3 text-xs text-slate-600">
-          <div className="mb-1 font-medium text-slate-600">Demo accounts</div>
-          <div>
-            Admin: {DEMO_CREDENTIALS.admin.email} /{" "}
-            {DEMO_CREDENTIALS.admin.password}
-          </div>
-          <div>
-            User: {DEMO_CREDENTIALS.user.email} /{" "}
-            {DEMO_CREDENTIALS.user.password}
-          </div>
+          <h2 className="mb-1 font-medium text-slate-600">Demo accounts</h2>
+          <ul className="flex flex-col gap-1">
+            {DEMO_ACCOUNTS.map(({ key, label }) => (
+              <li key={key} className="flex items-center justify-between gap-2">
+                <span>
+                  {label}: {DEMO_CREDENTIALS[key].email} /{" "}
+                  {DEMO_CREDENTIALS[key].password}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => fillDemoAccount(key, label)}
+                  aria-label={`Fill in the ${label.toLowerCase()} demo account`}
+                  className="shrink-0 rounded border border-brand-600 bg-white px-2 py-1 font-medium text-brand-700 hover:bg-brand-50"
+                >
+                  Fill
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="mt-4 text-center text-sm text-slate-600">

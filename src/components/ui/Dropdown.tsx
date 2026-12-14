@@ -21,11 +21,18 @@ interface DropdownProps<T extends string> {
   labelId?: string;
 }
 
+// How many options the open list shows before it scrolls. Each option is
+// 2.25rem tall (py-2 + text-sm line height); +2px for the list's border.
+const VISIBLE_OPTIONS = 4;
+const LIST_MAX_HEIGHT = `calc(${VISIBLE_OPTIONS} * 2.25rem + 2px)`;
+
 /**
  * Keyboard-operable select-only combobox (button + listbox).
  *
  * - Tab focuses the button; Enter / Space / ArrowDown / ArrowUp open the list.
  * - In the list: ArrowUp/Down, Home/End move, Enter/Space select, Escape closes.
+ * - Shows at most VISIBLE_OPTIONS options and scrolls; the active option is
+ *   kept in view while moving with the keyboard.
  */
 export function Dropdown<T extends string>({
   options,
@@ -61,6 +68,20 @@ export function Dropdown<T extends string>({
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [open]);
+
+  // aria-activedescendant doesn't scroll by itself, so bring the active
+  // option into view inside the scrollable list (arrow keys, Home/End, and
+  // the selected option when the list opens).
+  useEffect(() => {
+    if (!open || activeIndex < 0) {
+      return;
+    }
+    document
+      .getElementById(optionId(activeIndex))
+      ?.scrollIntoView?.({ block: "nearest" });
+    // optionId only depends on baseId, which never changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, activeIndex]);
 
   const selectedIndex = options.findIndex((option) => option.value === value);
   const selected = selectedIndex >= 0 ? options[selectedIndex] : undefined;
@@ -166,7 +187,8 @@ export function Dropdown<T extends string>({
           }
           onKeyDown={handleListKeyDown}
           onBlur={handleListBlur}
-          className="absolute z-20 mt-1 w-full overflow-hidden rounded-md border border-slate-200 bg-white shadow-lg focus:outline-none"
+          style={{ maxHeight: LIST_MAX_HEIGHT }}
+          className="absolute z-20 mt-1 w-full overflow-y-auto rounded-md border border-slate-200 bg-white shadow-lg focus:outline-none"
         >
           {options.map((option, index) => (
             <li

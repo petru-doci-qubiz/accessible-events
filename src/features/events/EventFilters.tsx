@@ -6,6 +6,8 @@ interface EventFiltersProps {
   onSearchChange: (value: string) => void;
   location: string;
   onLocationChange: (value: string) => void;
+  /** Resets both filters (the page announces it once, for both). */
+  onClear: () => void;
   locations: string[];
 }
 
@@ -14,6 +16,7 @@ export function EventFilters({
   onSearchChange,
   location,
   onLocationChange,
+  onClear,
   locations,
 }: EventFiltersProps) {
   const locationOptions = locations.map((value) => ({ label: value, value }));
@@ -22,8 +25,7 @@ export function EventFilters({
   const searchRef = useRef<HTMLInputElement>(null);
 
   const clearFilters = () => {
-    onSearchChange("");
-    onLocationChange("");
+    onClear();
     // The clear button disappears once filters are empty, so move focus
     // somewhere sensible instead of letting it drop to <body>.
     searchRef.current?.focus();
