@@ -1,4 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  hasSeenChatTeaser,
+  markChatTeaserSeen,
+} from "@/lib/repositories/sessionRepository";
 
 interface ChatMessage {
   from: "bot" | "user";
@@ -43,7 +48,15 @@ function getReply(text: string): string {
 }
 
 export function ChatbotWidget() {
+  const { isAuthenticated } = useAuth();
   const [open, setOpen] = useState(false);
+  // The chat never opens by itself. Instead a small teaser bubble sits next to
+  // the launcher: it never takes focus, has its own close button, never
+  // disappears on a timer and is not a live region (no announcement on load).
+  // It is shown once per login; logging in again resets it.
+  const [showTeaser, setShowTeaser] = useState(
+    () => isAuthenticated && !hasSeenChatTeaser(),
+  );
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -65,23 +78,31 @@ export function ChatbotWidget() {
     }
   }, [open]);
 
+  useEffect(() => {
+    if (showTeaser) {
+      markChatTeaserSeen();
+    }
+  }, [showTeaser]);
+
   const toggleChat = () => {
     if (!open) {
       focusInputOnOpen.current = true;
     }
+    setShowTeaser(false);
     setOpen((v) => !v);
+  };
+
+  // The dismiss button disappears with the bubble, so hand focus to the
+  // launcher instead of letting it fall back to <body>.
+  const dismissTeaser = () => {
+    setShowTeaser(false);
+    toggleRef.current?.focus();
   };
 
   const closeChat = () => {
     setOpen(false);
     toggleRef.current?.focus();
   };
-
-  // Pop-up appears on its own a moment after load, interrupting the user.
-  useEffect(() => {
-    const timer = window.setTimeout(() => setOpen(true), 10000);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   // Keep the transcript scrolled to the newest message.
   useEffect(() => {
@@ -163,16 +184,36 @@ export function ChatbotWidget() {
         </div>
       )}
 
-      <button
-        ref={toggleRef}
-        type="button"
-        onClick={toggleChat}
-        aria-expanded={open}
-        aria-label="Chat with Eva, the event assistant"
-        className="ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-500 text-2xl text-white shadow-lg hover:bg-brand-600"
-      >
-        <span aria-hidden="true">💬</span>
-      </button>
+      <div className="relative ml-auto w-14">
+        <button
+          ref={toggleRef}
+          type="button"
+          onClick={toggleChat}
+          aria-expanded={open}
+          aria-label="Chat with Eva, the event assistant"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-500 text-2xl text-white shadow-lg hover:bg-brand-600"
+        >
+          <span aria-hidden="true">💬</span>
+        </button>
+
+        {showTeaser && !open && (
+          <div className="absolute bottom-2 right-full mr-3 w-56 rounded-lg border border-slate-200 bg-white py-2 pl-3 pr-8 text-sm text-slate-700 shadow-lg">
+            <p>Hi, I&apos;m Eva! Questions about events? I can help.</p>
+            <button
+              type="button"
+              onClick={dismissTeaser}
+              aria-label="Dismiss chat hint"
+              className="absolute right-1 top-1 rounded px-1.5 text-lg leading-none text-slate-500 hover:text-slate-800"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+            <span
+              aria-hidden="true"
+              className="absolute -right-1.5 bottom-4 h-3 w-3 rotate-45 border-r border-t border-slate-200 bg-white"
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

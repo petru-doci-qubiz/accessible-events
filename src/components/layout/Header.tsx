@@ -1,10 +1,33 @@
 import { useEffect, useRef, useState, type FocusEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+
+// Top-level nav links. The current page gets aria-current="page" from NavLink
+// and is marked visually by weight + underline, not by colour alone.
+const NAV_LINK_BASE = "rounded underline-offset-8 decoration-2";
+const NAV_LINK_IDLE = "text-slate-600 hover:text-brand-600";
+const NAV_LINK_ACTIVE = "font-semibold text-brand-700 underline";
+
+function navLinkClasses({ isActive }: { isActive: boolean }) {
+  return `${NAV_LINK_BASE} ${isActive ? NAV_LINK_ACTIVE : NAV_LINK_IDLE}`;
+}
+
+const MENU_LINK_BASE =
+  "block border-l-4 px-3 py-2 text-sm focus-visible:-outline-offset-2";
+
+function menuLinkClasses({ isActive }: { isActive: boolean }) {
+  return `${MENU_LINK_BASE} ${
+    isActive
+      ? "border-brand-700 bg-brand-50 font-semibold text-brand-700"
+      : "border-transparent text-slate-600 hover:bg-brand-50 hover:text-brand-600"
+  }`;
+}
 
 export function Header() {
   const { currentUser, isAuthenticated, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const inAdminSection = pathname.startsWith("/admin");
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
   const adminMenuRef = useRef<HTMLDivElement>(null);
   const adminButtonRef = useRef<HTMLButtonElement>(null);
@@ -52,18 +75,12 @@ export function Header() {
         <nav aria-label="Main" className="flex items-center gap-5 text-sm">
           {isAuthenticated && (
             <>
-              <Link
-                to="/dashboard"
-                className="rounded text-slate-600 hover:text-brand-600"
-              >
+              <NavLink to="/dashboard" className={navLinkClasses}>
                 Dashboard
-              </Link>
-              <Link
-                to="/events"
-                className="rounded text-slate-600 hover:text-brand-600"
-              >
+              </NavLink>
+              <NavLink to="/events" className={navLinkClasses}>
                 Events
-              </Link>
+              </NavLink>
             </>
           )}
           {isAdmin && (
@@ -84,9 +101,14 @@ export function Header() {
                 aria-expanded={adminMenuOpen}
                 aria-controls="admin-menu"
                 onClick={() => setAdminMenuOpen((current) => !current)}
-                className="flex items-center gap-1 rounded text-slate-600 hover:text-brand-600"
+                className={`flex items-center gap-1 ${NAV_LINK_BASE} ${
+                  inAdminSection ? NAV_LINK_ACTIVE : NAV_LINK_IDLE
+                }`}
               >
                 Admin
+                {inAdminSection && (
+                  <span className="sr-only">(current section)</span>
+                )}
                 <span aria-hidden="true">▾</span>
               </button>
               {adminMenuOpen && (
@@ -96,22 +118,22 @@ export function Header() {
                 >
                   <ul className="rounded-md border border-slate-200 bg-white py-1 shadow-lg">
                     <li>
-                      <Link
+                      <NavLink
                         to="/admin/users"
                         onClick={() => setAdminMenuOpen(false)}
-                        className="block px-3 py-2 text-sm text-slate-600 hover:bg-brand-50 hover:text-brand-600 focus-visible:-outline-offset-2"
+                        className={menuLinkClasses}
                       >
                         Users
-                      </Link>
+                      </NavLink>
                     </li>
                     <li>
-                      <Link
+                      <NavLink
                         to="/admin/events"
                         onClick={() => setAdminMenuOpen(false)}
-                        className="block px-3 py-2 text-sm text-slate-600 hover:bg-brand-50 hover:text-brand-600 focus-visible:-outline-offset-2"
+                        className={menuLinkClasses}
                       >
                         Events
-                      </Link>
+                      </NavLink>
                     </li>
                   </ul>
                 </div>
@@ -131,18 +153,19 @@ export function Header() {
             </div>
           ) : (
             <>
-              <Link
-                to="/login"
-                className="rounded text-slate-600 hover:text-brand-600"
-              >
+              <NavLink to="/login" className={navLinkClasses}>
                 Log in
-              </Link>
-              <Link
+              </NavLink>
+              <NavLink
                 to="/register"
-                className="rounded bg-brand-500 px-3 py-1.5 text-white hover:bg-brand-600"
+                className={({ isActive }) =>
+                  `rounded bg-brand-500 px-3 py-1.5 text-white hover:bg-brand-600 ${
+                    isActive ? "font-semibold ring-2 ring-brand-700 ring-offset-2" : ""
+                  }`
+                }
               >
                 Sign up
-              </Link>
+              </NavLink>
             </>
           )}
         </nav>

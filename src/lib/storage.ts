@@ -10,6 +10,7 @@ export const STORAGE_KEYS = {
   events: "aw_events",
   registrations: "aw_registrations",
   session: "aw_session",
+  chatTeaserSeen: "aw_chat_teaser_seen",
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
