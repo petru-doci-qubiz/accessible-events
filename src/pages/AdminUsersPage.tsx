@@ -76,6 +76,32 @@ export function AdminUsersPage() {
     );
   };
 
+  const pageIds = pageItems.map((user) => user.id);
+  const selectedOnPage = pageIds.filter((id) => selectedIds.has(id)).length;
+
+  const toggleSelectAllOnPage = () => {
+    const next = new Set(selectedIds);
+    const selectAll = selectedOnPage < pageIds.length;
+    for (const id of pageIds) {
+      if (selectAll) {
+        next.add(id);
+      } else {
+        next.delete(id);
+      }
+    }
+    setSelectedIds(next);
+    const pageSummary = selectAll
+      ? `All ${pluralize(pageIds.length, "user")} on this page selected.`
+      : "All users on this page deselected.";
+    announce(
+      `${pageSummary} ${
+        next.size === 0
+          ? "No users selected."
+          : `${pluralize(next.size, "user")} selected in total.`
+      }`,
+    );
+  };
+
   const selectedNames = users
     .filter((user) => selectedIds.has(user.id))
     .map((user) => user.name);
@@ -151,6 +177,7 @@ export function AdminUsersPage() {
           selectedIds={selectedIds}
           sort={sort}
           onToggleSelect={toggleSelect}
+          onToggleSelectAll={toggleSelectAllOnPage}
           onToggleSort={toggleSort}
           onEdit={setEditing}
         />
