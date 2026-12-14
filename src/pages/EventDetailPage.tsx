@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { findEventById } from "@/lib/repositories/eventRepository";
 import { useRegistrations } from "@/hooks/useRegistrations";
-import { useAnnounce } from "@/hooks/useAnnounce";
+import { useToast } from "@/hooks/useToast";
 import { Button } from "@/components/ui/Button";
 import {
   BuyTicketModal,
@@ -16,9 +16,20 @@ export function EventDetailPage() {
   const { eventId } = useParams();
   const navigate = useNavigate();
   const { isRegistered, register } = useRegistrations();
-  const announce = useAnnounce();
+  const showToast = useToast();
   const [modalOpen, setModalOpen] = useState(false);
   const [result, setResult] = useState<PaymentResult | null>(null);
+  // After a successful purchase "Buy ticket" is replaced by "You are going",
+  // so the dialog can't return focus to it. Focus the new status instead of
+  // letting focus drop to the top of the page.
+  const goingRef = useRef<HTMLSpanElement>(null);
+  const [focusGoing, setFocusGoing] = useState(false);
+  useEffect(() => {
+    if (focusGoing) {
+      goingRef.current?.focus();
+      setFocusGoing(false);
+    }
+  }, [focusGoing]);
 
   const event = findEventById(eventId);
   useDocumentTitle(event ? event.name : "Page not found");
@@ -42,9 +53,12 @@ export function EventDetailPage() {
           text: "Payment successful. See you there!",
         });
         setModalOpen(false);
-        announce(
-          `Payment successful. ${event.name} was added to my events. See you there!`,
-        );
+        setFocusGoing(true);
+        // The toast also reads its message to screen reader users.
+        showToast({
+          message: `Ticket bought for ${event.name}. The event was saved in My events.`,
+          action: { label: "View my events", to: "/dashboard" },
+        });
         break;
       case "error":
         setResult({
@@ -91,7 +105,11 @@ export function EventDetailPage() {
               {formatCurrency(event.price)}
             </span>
             {registered ? (
-              <span className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700">
+              <span
+                ref={goingRef}
+                tabIndex={-1}
+                className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-700 focus:outline-none"
+              >
                 You are going
               </span>
             ) : (

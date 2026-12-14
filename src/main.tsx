@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
 import { AnnouncerProvider } from "./context/AnnouncerContext";
+import { ToastProvider } from "./context/ToastContext";
 import { ensureSeedData } from "./lib/seed";
 import "./index.css";
 
@@ -18,9 +19,11 @@ ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <AnnouncerProvider>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </ToastProvider>
       </AnnouncerProvider>
     </BrowserRouter>
   </React.StrictMode>,
