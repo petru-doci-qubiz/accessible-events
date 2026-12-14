@@ -31,7 +31,7 @@ export function AdminEventsPage() {
           <div className="text-2xl font-semibold text-slate-800">
             All events
           </div>
-          <div className="text-sm text-slate-400">
+          <div className="text-sm text-slate-600">
             {pluralize(events.length, "event")} in the platform.
           </div>
         </div>

@@ -72,7 +72,7 @@ export function DashboardPage() {
         <div className="text-2xl font-semibold text-slate-800">
           Hello, {currentUser?.name?.split(" ")[0]}
         </div>
-        <div className="text-sm text-slate-400">
+        <div className="text-sm text-slate-600">
           Here is what is happening with your events.
         </div>
       </div>
@@ -89,7 +89,7 @@ export function DashboardPage() {
           </span>
         </h2>
         {myEvents.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-400">
+          <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600">
             You have not signed up for any events yet.
           </div>
         ) : (

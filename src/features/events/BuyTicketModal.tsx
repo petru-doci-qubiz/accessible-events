@@ -88,7 +88,7 @@ export function BuyTicketModal({
         {result?.type === "error" && (
           <div
             key={attempt}
-            className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-600"
+            className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
           >
             {result.text}
           </div>
@@ -108,10 +108,10 @@ export function BuyTicketModal({
             value={card}
             onChange={(e) => setCard(e.target.value)}
             placeholder="Card number"
-            className="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400"
+            className="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-500"
           />
           {cardError && (
-            <span className="text-xs text-red-500">{cardError}</span>
+            <span className="text-xs text-red-700">{cardError}</span>
           )}
         </div>
         <TextField
@@ -127,10 +127,10 @@ export function BuyTicketModal({
               value={expiry}
               onChange={(e) => setExpiry(e.target.value)}
               placeholder="MM/YY"
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400"
+              className="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-500"
             />
             {expiryError && (
-              <span className="text-xs text-red-500">{expiryError}</span>
+              <span className="text-xs text-red-700">{expiryError}</span>
             )}
           </div>
           <div className="flex flex-col gap-1">
@@ -138,16 +138,16 @@ export function BuyTicketModal({
               value={cvc}
               onChange={(e) => setCvc(e.target.value)}
               placeholder="CVC"
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400"
+              className="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-500"
             />
             {cvcError && (
-              <span className="text-xs text-red-500">{cvcError}</span>
+              <span className="text-xs text-red-700">{cvcError}</span>
             )}
           </div>
         </div>
 
         <div className="flex items-center justify-between border-t border-slate-100 pt-4">
-          <span className="text-sm text-slate-500">Total</span>
+          <span className="text-sm text-slate-600">Total</span>
           <span className="text-lg font-semibold text-slate-800">
             {formatCurrency(event.price)}
           </span>

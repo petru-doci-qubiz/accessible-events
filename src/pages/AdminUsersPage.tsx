@@ -127,7 +127,7 @@ export function AdminUsersPage() {
           >
             Admin — users
           </div>
-          <div className="text-sm text-slate-400">{rangeLabel} users</div>
+          <div className="text-sm text-slate-600">{rangeLabel} users</div>
         </div>
         {selectionCount > 0 && (
           <Button variant="danger" onClick={handleDelete}>

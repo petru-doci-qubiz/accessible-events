@@ -39,7 +39,7 @@ export function Pagination({ page, pageCount, onPageChange }: PaginationProps) {
           aria-current={pageNumber === page ? "page" : undefined}
           className={`h-8 w-8 rounded text-sm ${
             pageNumber === page
-              ? "bg-brand-500 text-white"
+              ? "bg-brand-600 text-white"
               : "border border-slate-200 text-slate-600 hover:bg-slate-100"
           }`}
         >

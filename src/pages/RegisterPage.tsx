@@ -50,13 +50,13 @@ export function RegisterPage() {
           <div className="text-2xl font-semibold text-brand-600">
             Create your account
           </div>
-          <div className="text-sm text-slate-400">
+          <div className="text-sm text-slate-600">
             Join Eventer in a few seconds
           </div>
         </div>
 
         {formError && (
-          <div className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">
+          <div className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
             {formError}
           </div>
         )}
@@ -67,10 +67,10 @@ export function RegisterPage() {
               value={form.name}
               onChange={(e) => update("name", e.target.value)}
               placeholder="Full name"
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400"
+              className="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-500"
             />
             {errors.name && (
-              <span className="text-xs text-red-500">{errors.name}</span>
+              <span className="text-xs text-red-700">{errors.name}</span>
             )}
           </div>
 
@@ -113,7 +113,7 @@ export function RegisterPage() {
           </Button>
         </form>
 
-        <div className="mt-4 text-center text-sm text-slate-500">
+        <div className="mt-4 text-center text-sm text-slate-600">
           Already have an account?{" "}
           <Link to="/login" className="text-brand-600 hover:underline">
             Log in

@@ -128,7 +128,7 @@ export function ChatbotWidget() {
     <div className="fixed bottom-5 right-5 z-[9999]">
       {open && (
         <div className="mb-3 flex h-96 w-80 flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
-          <div className="flex items-center justify-between bg-brand-500 px-4 py-3 text-white">
+          <div className="flex items-center justify-between bg-brand-600 px-4 py-3 text-white">
             <span className="text-sm font-semibold">Eva — Event Assistant</span>
             <button
               type="button"
@@ -149,8 +149,8 @@ export function ChatbotWidget() {
                 key={i}
                 className={
                   m.from === "bot"
-                    ? "max-w-[80%] rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-300"
-                    : "ml-auto max-w-[80%] rounded-lg bg-brand-500/90 px-3 py-2 text-sm text-white"
+                    ? "max-w-[80%] rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-700"
+                    : "ml-auto max-w-[80%] rounded-lg bg-brand-600 px-3 py-2 text-sm text-white"
                 }
               >
                 {m.text}
@@ -170,13 +170,13 @@ export function ChatbotWidget() {
                 }
               }}
               placeholder="Type a message…"
-              className="flex-1 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700 placeholder:text-slate-300"
+              className="flex-1 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700 placeholder:text-slate-500"
             />
             <button
               type="button"
               onClick={send}
               aria-label="Send message"
-              className="select-none rounded-md bg-brand-500 px-3 py-2 text-white"
+              className="select-none rounded-md bg-brand-600 px-3 py-2 text-white"
             >
               <span aria-hidden="true">➤</span>
             </button>
@@ -191,7 +191,7 @@ export function ChatbotWidget() {
           onClick={toggleChat}
           aria-expanded={open}
           aria-label="Chat with Eva, the event assistant"
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-500 text-2xl text-white shadow-lg hover:bg-brand-600"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-2xl text-white shadow-lg hover:bg-brand-700"
         >
           <span aria-hidden="true">💬</span>
         </button>
@@ -203,7 +203,7 @@ export function ChatbotWidget() {
               type="button"
               onClick={dismissTeaser}
               aria-label="Dismiss chat hint"
-              className="absolute right-1 top-1 rounded px-1.5 text-lg leading-none text-slate-500 hover:text-slate-800"
+              className="absolute right-1 top-1 rounded px-1.5 text-lg leading-none text-slate-600 hover:text-slate-800"
             >
               <span aria-hidden="true">×</span>
             </button>

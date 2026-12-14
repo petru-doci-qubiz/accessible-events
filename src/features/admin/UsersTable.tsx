@@ -52,7 +52,7 @@ export function UsersTable({
   return (
     <table className="w-full border-collapse text-sm">
       <thead>
-        <tr className="border-b border-slate-200 text-left text-slate-500">
+        <tr className="border-b border-slate-200 text-left text-slate-600">
           <th className="w-10 px-3 py-2">
             <span className="sr-only">Select</span>
           </th>
@@ -104,9 +104,9 @@ export function UsersTable({
               <td className="px-3 py-2 font-medium text-slate-800">
                 {user.name}
               </td>
-              <td className="px-3 py-2 text-slate-500">{user.email}</td>
-              <td className="px-3 py-2 text-slate-500">{user.role}</td>
-              <td className="px-3 py-2 text-slate-500">
+              <td className="px-3 py-2 text-slate-600">{user.email}</td>
+              <td className="px-3 py-2 text-slate-600">{user.role}</td>
+              <td className="px-3 py-2 text-slate-600">
                 {formatDate(user.registeredAt)}
               </td>
               <td className="px-3 py-2">
@@ -114,7 +114,7 @@ export function UsersTable({
                   type="button"
                   onClick={() => onEdit(user)}
                   aria-label={`Edit ${user.name}, ${positionText}`}
-                  className="rounded px-1 text-slate-500 hover:text-brand-600"
+                  className="rounded px-1 text-slate-600 hover:text-brand-600"
                 >
                   <span aria-hidden="true">✎</span>
                 </button>

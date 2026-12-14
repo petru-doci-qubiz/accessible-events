@@ -146,10 +146,10 @@ export function Dropdown<T extends string>({
         onKeyDown={handleButtonKeyDown}
         className="flex w-full items-center justify-between rounded-md border border-slate-300 bg-white px-3 py-2 text-left text-sm text-slate-700"
       >
-        <span className={selected ? "" : "text-slate-500"}>
+        <span className={selected ? "" : "text-slate-600"}>
           {selected ? selected.label : placeholder}
         </span>
-        <span aria-hidden="true" className="text-slate-500">
+        <span aria-hidden="true" className="text-slate-600">
           ▾
         </span>
       </button>

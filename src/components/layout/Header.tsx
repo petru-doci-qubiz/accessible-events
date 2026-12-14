@@ -142,7 +142,7 @@ export function Header() {
           )}
           {isAuthenticated ? (
             <div className="flex items-center gap-3">
-              <span className="text-slate-400">{currentUser?.name}</span>
+              <span className="text-slate-600">{currentUser?.name}</span>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -159,7 +159,7 @@ export function Header() {
               <NavLink
                 to="/register"
                 className={({ isActive }) =>
-                  `rounded bg-brand-500 px-3 py-1.5 text-white hover:bg-brand-600 ${
+                  `rounded bg-brand-600 px-3 py-1.5 text-white hover:bg-brand-700 ${
                     isActive ? "font-semibold ring-2 ring-brand-700 ring-offset-2" : ""
                   }`
                 }

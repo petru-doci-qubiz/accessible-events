@@ -62,18 +62,19 @@ export function EventDetailPage() {
       <button
         type="button"
         onClick={() => navigate(-1)}
-        className="self-start rounded text-sm text-slate-500 hover:text-slate-700"
+        className="self-start rounded text-sm text-slate-600 hover:text-slate-700"
       >
         <span aria-hidden="true">‹ </span>Back
       </button>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <img src={event.image} className="h-64 w-full object-cover" />
+        {/* Decorative: the event title directly below names the event. */}
+        <img src={event.image} alt="" className="h-64 w-full object-cover" />
         <div className="flex flex-col gap-4 p-6">
           <div className="text-2xl font-semibold text-slate-800">
             {event.name}
           </div>
-          <div className="flex flex-wrap gap-6 text-sm text-slate-500">
+          <div className="flex flex-wrap gap-6 text-sm text-slate-600">
             <span>{event.location}</span>
             <span>{formatDateTime(event.startDateTime)}</span>
             <span>Ends {formatDateTime(event.endDateTime)}</span>

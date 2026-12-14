@@ -182,7 +182,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded text-xl leading-none text-slate-500 hover:text-slate-700"
+            className="rounded text-xl leading-none text-slate-600 hover:text-slate-700"
           >
             <span aria-hidden="true">×</span>
           </button>

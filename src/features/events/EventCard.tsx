@@ -41,9 +41,11 @@ export function EventCard({
       }`}
     >
       <div className="relative">
-        <img src={event.image} className="h-36 w-full object-cover" />
+        {/* Decorative: the event name right below already identifies the
+            card, so the photo is skipped by screen readers. */}
+        <img src={event.image} alt="" className="h-36 w-full object-cover" />
         {badge && (
-          <span className="absolute left-2 top-2 rounded bg-brand-500 px-2 py-0.5 text-xs font-medium text-white">
+          <span className="absolute left-2 top-2 rounded bg-brand-600 px-2 py-0.5 text-xs font-medium text-white">
             {badge}
           </span>
         )}
@@ -69,8 +71,8 @@ export function EventCard({
             </>
           )}
         </div>
-        <div className="text-xs text-slate-400">{event.location}</div>
-        <div className="text-xs text-slate-500">
+        <div className="text-xs text-slate-600">{event.location}</div>
+        <div className="text-xs text-slate-600">
           {formatDate(event.startDateTime)}
         </div>
         <div className="mt-auto pt-2 text-sm font-medium text-brand-600">

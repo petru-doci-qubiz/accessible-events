@@ -34,7 +34,7 @@ export function EventFilters({
       <div className="flex flex-col gap-1">
         <label
           htmlFor={searchId}
-          className="text-xs font-medium text-slate-500"
+          className="text-xs font-medium text-slate-600"
         >
           Search
         </label>
@@ -45,14 +45,14 @@ export function EventFilters({
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search events"
-          className="w-64 rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400"
+          className="w-64 rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-500"
         />
       </div>
 
       <div className="flex flex-col gap-1">
         <span
           id={locationLabelId}
-          className="text-xs font-medium text-slate-500"
+          className="text-xs font-medium text-slate-600"
         >
           Location
         </span>
@@ -70,7 +70,7 @@ export function EventFilters({
           type="button"
           onClick={clearFilters}
           aria-label="Clear filters"
-          className="mb-2 rounded text-sm text-slate-500 hover:text-slate-700"
+          className="mb-2 rounded text-sm text-slate-600 hover:text-slate-700"
         >
           <span aria-hidden="true">✕</span>
         </button>

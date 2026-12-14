@@ -75,11 +75,12 @@ export function AddEventModal({ open, onClose, onCreate }: AddEventModalProps) {
           {form.image && (
             <img
               src={form.image}
+              alt="Preview of the selected event image"
               className="mt-2 h-24 w-40 rounded object-cover"
             />
           )}
           {errors.image && (
-            <span className="text-xs text-red-500">{errors.image}</span>
+            <span className="text-xs text-red-700">{errors.image}</span>
           )}
         </div>
 
@@ -93,7 +94,7 @@ export function AddEventModal({ open, onClose, onCreate }: AddEventModalProps) {
               className="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800"
             />
             {errors.startDateTime && (
-              <span className="text-xs text-red-500">
+              <span className="text-xs text-red-700">
                 {errors.startDateTime}
               </span>
             )}
@@ -107,7 +108,7 @@ export function AddEventModal({ open, onClose, onCreate }: AddEventModalProps) {
               className="rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-800"
             />
             {errors.endDateTime && (
-              <span className="text-xs text-red-500">{errors.endDateTime}</span>
+              <span className="text-xs text-red-700">{errors.endDateTime}</span>
             )}
           </div>
         </div>

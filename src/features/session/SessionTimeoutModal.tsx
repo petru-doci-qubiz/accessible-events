@@ -22,11 +22,11 @@ export function SessionTimeoutModal({
           signed out in:
         </p>
 
-        <div className="text-center text-3xl font-bold text-red-600">
+        <div className="text-center text-3xl font-bold text-red-700">
           {secondsLeft}s
         </div>
 
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-600">
           Choose &ldquo;Stay signed in&rdquo; (or press Escape) to keep your
           session.
         </p>
